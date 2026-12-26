@@ -19,3 +19,5 @@ build/
 # Call recordings and reports pulled from a phone
 /recordings/
 *.wav
+# The practice call uses made-up voices, not recordings of a call.
+!/app/src/main/assets/practice/*.wav
