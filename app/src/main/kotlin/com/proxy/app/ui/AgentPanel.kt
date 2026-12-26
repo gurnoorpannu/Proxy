@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
@@ -21,8 +23,8 @@ import com.proxy.core.agent.CallState
 fun AgentPanel(agent: CallAgent, isMuted: Boolean) {
     val view by agent.view.collectAsStateWithLifecycle()
     val session = view.session
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Card(Modifier.fillMaxWidth().height(PANEL_HEIGHT)) {
+        Column(Modifier.padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(title(session.state), style = MaterialTheme.typography.headlineSmall)
             session.needsUserReason?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             if (session.state in listening) {
@@ -42,6 +44,9 @@ fun AgentPanel(agent: CallAgent, isMuted: Boolean) {
 private val listening = setOf(CallState.MENU, CallState.HOLD, CallState.NEEDS_USER)
 
 private const val SHOWN_LINES = 6
+
+/** Fixed, so that the keys and End call below never move under a finger. */
+private val PANEL_HEIGHT = 240.dp
 
 private fun title(state: CallState): String = when (state) {
     CallState.IDLE, CallState.DIALING -> "Calling"
