@@ -29,7 +29,7 @@ object SpokenText {
 
     private val personOpenings = listOf(
         "how may i", "how can i", "my name is", "speaking", "hello", "good morning", "good afternoon",
-        "good evening", "नमस्ते", "नमस्कार", "मेरा नाम", "मैं आपकी", "बोल रहा", "बोल रही",
+        "good evening", "हैलो", "हेलो", "ਹੈਲੋ", "नमस्ते", "नमस्कार", "मेरा नाम", "मैं आपकी", "बोल रहा", "बोल रही",
         "ਸਤ ਸ੍ਰੀ ਅਕਾਲ", "ਮੇਰਾ ਨਾਮ", "ਮੈਂ ਤੁਹਾਡੀ", "ਬੋਲ ਰਿਹਾ", "ਬੋਲ ਰਹੀ",
     ).map(::normalize)
 

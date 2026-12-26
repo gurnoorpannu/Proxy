@@ -99,7 +99,6 @@ class CallEngine(private val config: EngineConfig = EngineConfig()) {
             isWaitingForUser -> Step(session)
             asksForPrivateDetails(line, verdict) ->
                 askUser(session, "The call is asking for private details. Only you should enter them.", at)
-            verdict.kind == LineKind.ENDING -> askUser(session, "The call sounds like it is about to end.", at)
             verdict.kind == LineKind.HOLD -> Step(session.copy(state = CallState.HOLD, lines = emptyList()))
             verdict.kind == LineKind.MENU -> answerMenu(session.copy(state = CallState.MENU, verdict = verdict), at)
             else -> Step(session)
