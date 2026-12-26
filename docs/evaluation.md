@@ -1,0 +1,52 @@
+# Evaluation
+
+These are simulations. Real phone calls are listed separately at the end.
+
+## Scripted calls
+
+[eval/calls.txt](../eval/calls.txt) holds made-up helpline calls in Hindi, English and Punjabi. Each one lists the sentences the helpline says and what Proxy must do at each point. The run uses the real Sarvam Prism and the same decision code as the app. No phone and no audio are involved.
+
+The first 24 calls and their expected answers were committed before the first run.
+
+| | First run, 24 calls | After one fix, same 24 plus 8 new calls |
+| --- | --- | --- |
+| Calls with no mistake | 23 of 24 | 32 of 32 |
+| Right keys | 21 of 21 | 23 of 23 |
+| Wrong keys | 0 | 0 |
+| Asked the user when it should | 4 of 4 | 4 of 4 |
+| People noticed | 10 of 10 | 18 of 18 |
+| People missed | 0 | 0 |
+| False alarms | 1 | 0 |
+
+The false alarm was a Hindi advert on hold: "क्या आप जानते हैं? अब आप हमारे ऐप से घर बैठे बिल भर सकते हैं।" ("Did you know? You can now pay your bill from home in our app."). Proxy took it for a person.
+
+The cause was missing context. Proxy forgot each hold message before it asked Prism about the next line. We measured Prism's "person" score for 5 adverts and 9 real openings, with and without the hold message. With it, the highest advert fell from 50% to 27%, and the lowest person rose from 65% to 86%. Proxy now keeps the last hold message.
+
+The 8 new calls were written together with that fix, before running them.
+
+Run it again:
+
+```bash
+./gradlew :eval:calls
+```
+
+## Single lines, original language against English
+
+`./gradlew :eval:run` gives Prism 16 made-up lines, once in the language spoken and once in English. Both got 16 of 16 kinds and 6 of 6 keys right. Proxy uses the original language, which keeps the caller's own words and needs no translation. We changed one question after an earlier run got 5 of 6 keys.
+
+## What these numbers do not show
+
+- The scripted lines are clean text. A real call adds noise, cut words and transcription mistakes.
+- We wrote the calls ourselves, so they reflect the problems we thought of.
+- 32 calls are few. No mistakes in 32 calls does not mean no mistakes on real ones.
+
+## Real calls
+
+Samsung Galaxy S24, Android 17, calling Jio on 199, 26 December 2026:
+
+| Call | What happened |
+| --- | --- |
+| 1 and 2 | Heard the whole Punjabi menu but pressed nothing. For "recharge problem" Proxy was not sure and asked the user. |
+| 3 | Pressed 3 for "my internet is slow", the right key. Then took noise for a person and missed the second menu. |
+
+Both problems have been fixed since. Neither fix has been tested on a real call yet.
