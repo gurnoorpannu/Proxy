@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Proxy</string>
+    <string name="accessibility_label">Proxy call listening</string>
+    <string name="accessibility_description">Lets Proxy hear the helpline menu during a call you started. Android blocks call audio for other apps. Proxy does not read your screen, your typing or your other apps.</string>
+</resources>
