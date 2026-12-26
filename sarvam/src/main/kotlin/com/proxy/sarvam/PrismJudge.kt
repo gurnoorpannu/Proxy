@@ -40,7 +40,7 @@ class PrismJudge(
         putJsonObject("state") {
             put("caller_wants", question.goal.request)
             put("caller_prefers_language", question.goal.language.englishName)
-            putJsonArray("heard_before") { question.lines.dropLast(1).forEach { add(it) } }
+            putJsonArray("heard_before") { (listOfNotNull(question.holdMessage) + question.lines.dropLast(1)).forEach { add(it) } }
             put("latest_line", question.lines.last())
             if (question.keys.isNotEmpty()) put("options_so_far", SpokenText.menuRows(question.lines))
         }

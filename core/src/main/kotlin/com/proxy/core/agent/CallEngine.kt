@@ -82,6 +82,7 @@ class CallEngine(private val config: EngineConfig = EngineConfig()) {
             goal = session.goal,
             lines = lines.map(Line::text),
             keys = SpokenText.offeredKeys(menu) - session.visitTo(menu)?.triedKeys.orEmpty(),
+            holdMessage = session.holdMessage.takeIf { session.state == CallState.HOLD },
         )
         return Step(
             session.copy(
@@ -106,7 +107,7 @@ class CallEngine(private val config: EngineConfig = EngineConfig()) {
             isWaitingForUser -> Step(session)
             asksForPrivateDetails(line, verdict) ->
                 askUser(session, Reason.PrivateDetails, at)
-            verdict.kind == LineKind.HOLD -> Step(session.copy(state = CallState.HOLD, lines = emptyList()))
+            verdict.kind == LineKind.HOLD -> Step(session.copy(state = CallState.HOLD, lines = emptyList(), holdMessage = line.text))
             verdict.kind == LineKind.MENU -> answerMenu(session.copy(state = CallState.MENU, verdict = verdict), at)
             else -> Step(session)
         }

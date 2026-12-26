@@ -43,6 +43,7 @@ data class CallSession(
     val state: CallState = CallState.IDLE,
     val lines: List<Line> = emptyList(),
     val heard: List<Set<String>> = emptyList(),
+    val holdMessage: String? = null,
     val question: Question? = null,
     val verdict: Verdict? = null,
     val lastSpeechAtMillis: Long = 0,
