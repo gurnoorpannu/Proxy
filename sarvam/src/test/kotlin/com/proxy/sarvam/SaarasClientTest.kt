@@ -1,6 +1,5 @@
-package com.proxy.app.speech
+package com.proxy.sarvam
 
-import com.proxy.core.Transcription
 import kotlinx.coroutines.runBlocking
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
@@ -17,7 +16,7 @@ class SaarasClientTest {
     @Before
     fun start() {
         server.start()
-        client = SaarasClient("test-key", server.url("/speech-to-text"))
+        client = SaarasClient("test-key", server.url("/speech-to-text").toString())
     }
 
     @After

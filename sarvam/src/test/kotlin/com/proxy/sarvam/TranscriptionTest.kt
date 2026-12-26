@@ -1,4 +1,4 @@
-package com.proxy.core
+package com.proxy.sarvam
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

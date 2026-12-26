@@ -15,4 +15,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "proxy"
-include(":app", ":core")
+include(":app", ":core", ":sarvam", ":eval")

@@ -34,8 +34,8 @@ import com.proxy.app.capture.CaptureService
 import com.proxy.app.capture.CaptureState
 import com.proxy.app.capture.Recording
 import com.proxy.app.capture.RecordingStore
-import com.proxy.app.speech.SaarasClient
-import com.proxy.core.Transcription
+import com.proxy.sarvam.SaarasClient
+import com.proxy.sarvam.Transcription
 import com.proxy.core.Wav
 import com.proxy.core.clock
 import java.io.IOException
