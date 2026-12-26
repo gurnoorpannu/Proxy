@@ -1,0 +1,21 @@
+# Secrets and machine-specific paths. The Sarvam API key lives in local.properties.
+local.properties
+*.jks
+*.keystore
+keystore.properties
+
+# Build output
+.gradle/
+.kotlin/
+build/
+*.apk
+*.aab
+
+# Editors and OS
+.idea/
+*.iml
+.DS_Store
+
+# Call recordings and reports pulled from a phone
+/recordings/
+*.wav
