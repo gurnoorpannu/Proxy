@@ -113,9 +113,21 @@ class CallEngineTest {
     }
 
     @Test
-    fun `a short hello is still a person`() {
-        call.hear("Hello?", Verdict(kinds(LineKind.HUMAN, 0.6)))
-        assertEquals(CallState.HUMAN, call.state)
+    fun `carries on when a line only sounds like the end of the call`() {
+        // Noise often comes back as "Thank you" or "Bye".
+        call.hear("धन्यवाद।", Verdict(kinds(LineKind.ENDING, 0.95)))
+        call.hear("For slow internet press 1, for calls press 2.", menu(DtmfKey.ONE, 0.9))
+        call.pass(3_000)
+        assertEquals(listOf(DtmfKey.ONE), call.pressed)
+    }
+
+    @Test
+    fun `a short hello is a person in every language`() {
+        listOf("Hello.", "हैलो।", "हेलो", "ਹੈਲੋ।").forEach { hello ->
+            val call = Call()
+            call.hear(hello, Verdict(kinds(LineKind.HUMAN, 0.6)))
+            assertEquals(hello, CallState.HUMAN, call.state)
+        }
     }
 
     @Test
