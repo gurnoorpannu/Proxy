@@ -13,9 +13,11 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
@@ -48,15 +50,16 @@ class PrismJudge(
         putJsonObject("state") {
             put("caller_wants", question.goal.request)
             put("caller_prefers_language", question.goal.language)
-            put("menu", SpokenText.menuRows(question.lines))
+            putJsonArray("heard_before") { question.lines.dropLast(1).forEach { add(it) } }
             put("latest_line", question.lines.last())
+            if (question.keys.isNotEmpty()) put("options_so_far", SpokenText.menuRows(question.lines))
         }
         putJsonObject("questions") {
             choice(KIND, "An automated caller is on a customer care phone line. What is latest_line?", kindOptions)
             if (question.keys.isNotEmpty()) {
                 choice(
                     KEY,
-                    "menu is what the phone line has said so far. If it offers languages, the caller " +
+                    "options_so_far is a phone menu. If it offers languages, the caller " +
                         "needs caller_prefers_language. Otherwise the caller needs caller_wants. What should the caller do now?",
                     question.keys.associate { it.id to "The menu says to press ${it.spoken} for what the caller needs now" } +
                         mapOf(

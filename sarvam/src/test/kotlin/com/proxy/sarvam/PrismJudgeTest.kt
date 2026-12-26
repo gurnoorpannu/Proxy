@@ -58,7 +58,7 @@ class PrismJudgeTest {
         val json = parseObject(request.body!!.utf8())!!
         assertEquals("sarvam-prism", json["model"]!!.jsonPrimitive.content)
         assertEquals("To block a card press 2.", json["state"]!!.jsonObject["latest_line"]!!.jsonPrimitive.content)
-        assertEquals("For balance press 1. To block a card press 2.", json["state"]!!.jsonObject["menu"]!!.jsonPrimitive.content)
+        assertEquals("For balance press 1. To block a card press 2.", json["state"]!!.jsonObject["options_so_far"]!!.jsonPrimitive.content)
         val options = json["questions"]!!.jsonObject["key"]!!.jsonObject["criteria"]!!.jsonObject.keys
         assertEquals(setOf("press_1", "press_2", "wait", "none_fit"), options)
     }
