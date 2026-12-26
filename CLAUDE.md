@@ -11,6 +11,8 @@ Milestone 1 evidence so far, 26 December 2026:
 - Simulated call, made-up audio with Mac voices, real Saaras and Prism: pressed 1 for Hindi, pressed 2 for card block, waited through hold, noticed the agent. Run it with `./gradlew :eval:simulateCall --args="file.wav 'request' Hindi"`.
 - Prism on 16 made-up examples: 16 of 16 kinds and 6 of 6 keys right, in both the original language and English. Proxy uses the original, which keeps the caller's words and needs no translation. Run it with `./gradlew :eval:run`.
 - Android 17 emulator: capture allowed during a call, released on take over and hang-up, blocked audio explained to the user, 112 goes to the system dialer without starting the agent.
+- Real app on the emulator, with a spoken copy of the Jio Punjabi menu fed into its microphone: pressed 3 for slow internet, 6 for a lost SIM on a noisy line with the screen locked, waited through two hold messages and noticed the person. Asked the user for "talk to customer care", which has no option. These voices are synthetic, so a real call is still needed.
+- Found that way and fixed: a sentence written down in pieces counted as silence, so Proxy could decide in the middle of a menu. A pause is now the time since the last sign of speech.
 
 Real phone results, Samsung Galaxy S24 (SM-S921E), Android 17, 26 December 2026:
 
@@ -43,7 +45,7 @@ If time runs short, cut Milestone 2 features before reliability.
 - Never invent a helpline number. Link any listed number to the company's official page.
 - Never place a call without a tap. Emergency numbers go to the system dialer.
 - Never claim something works on a phone until the user has tested it and said so.
-- Automated tests use mocks. The user has 1,000 Sarvam credits, so ask before spending many.
+- Automated tests use mocks. The user has about 1,600 Sarvam credits (26 December 2026), so ask before spending many.
 - Read the current Sarvam docs before writing each integration.
 - Check the licence before reusing any call recorder's code.
 - Small commits with clear messages. No AI co-author or attribution lines.
@@ -67,5 +69,6 @@ export JAVA_HOME=/opt/homebrew/opt/openjdk@17
 - After any change to the Prism request, rerun `:eval:run` and `:eval:replay`. Naming a state field "menu" once cut line recognition from 16 to 14 of 16.
 - Prism has a per-minute request limit on this plan. Send evaluation requests one at a time.
 - Set thresholds on Prism `probabilities`, not on `confidence`.
+- Feed sound to the emulator microphone with its gRPC `injectAudio`. Start it with `-grpc 8554 -grpc-use-token`; without the token the port is open to the network.
 - End emulator calls with `input keyevent 6`. `gsm cancel` does not end them.
 - Saaras REST: multipart `file`, `model=saaras:v4`, `language_code=unknown` for auto-detect, 30 s at most, 0.49 rupees a minute. A bad key returns 403.
