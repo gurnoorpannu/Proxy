@@ -4,7 +4,7 @@ Android app that calls a helpline from the user's own phone, presses through the
 
 ## Status
 
-Milestone 0 passed on a real phone. Milestone 1 is built and waits for a real phone test: `docs/phone-test.md`.
+Milestone 0 passed on a real phone. Milestone 1 is built. Its first real phone test found a key-choice bug, now fixed and waiting for a retest: `docs/phone-test.md`.
 
 Milestone 1 evidence so far, 26 December 2026:
 
@@ -17,7 +17,8 @@ Real phone results, Samsung Galaxy S24 (SM-S921E), Android 17, 26 December 2026:
 - Confirmed by the user: speech recorded during a call on loudspeaker is clear.
 - Measured: muting the call turned the recording into exact zeros. Proxy must listen unmuted.
 - Confirmed by the user: pressing 1 on Jio's 199 menu switched it to Punjabi.
-- Still open: capture with the screen locked.
+- Measured, Milestone 1, two calls to Jio 199: Android did not silence capture, also with the screen off for 70 s, and Saaras wrote down the whole Punjabi menu. Whether words were heard while it was locked is not confirmed.
+- Proxy pressed no key in those calls. For "recharge problem" it was not sure and asked the user. Replaying the transcripts showed a real bug: "my internet is slow" gave key 2 at 93%, and the right key is 3. Saaras puts a full stop between a Hindi or Punjabi option and its key. `SpokenText.menuRows` repairs that. After the fix, both transcripts give the right key for all requests that have a clear option. Run `./gradlew :eval:replay --args="eval/transcripts/jio-punjabi.txt Punjabi 'my internet is slow'"`.
 
 The realme 10 Pro 5G (RMX3660, Android 15) has the app installed but has not been tested.
 
@@ -63,6 +64,7 @@ export JAVA_HOME=/opt/homebrew/opt/openjdk@17
 - Silenced capture returns exact zeros, so all-zero audio means the system blocked it.
 - Android does not let a microphone foreground service start from the background. Start capture from a tap.
 - Saaras live: `language_code=auto`, raw binary PCM frames. The language of each final can vary between lines.
+- Prism has a per-minute request limit on this plan. Send evaluation requests one at a time.
 - Set thresholds on Prism `probabilities`, not on `confidence`.
 - End emulator calls with `input keyevent 6`. `gsm cancel` does not end them.
 - Saaras REST: multipart `file`, `model=saaras:v4`, `language_code=unknown` for auto-detect, 30 s at most, 0.49 rupees a minute. A bad key returns 403.
