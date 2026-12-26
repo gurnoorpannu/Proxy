@@ -1,6 +1,6 @@
 # Evaluation
 
-These are simulations. Real phone calls are listed separately at the end.
+Most of this page is about simulated calls. Real phone calls are listed at the end.
 
 ## Scripted calls
 
@@ -32,7 +32,7 @@ Run it again:
 
 ## Single lines, original language against English
 
-`./gradlew :eval:run` gives Prism 16 made-up lines, once in the language spoken and once in English. Both got 16 of 16 kinds and 6 of 6 keys right. Proxy uses the original language, which keeps the caller's own words and needs no translation. We changed one question after an earlier run got 5 of 6 keys.
+`./gradlew :eval:run` gives Prism 16 made-up lines, once in the language spoken and once in English. Both got 16 of 16 kinds and 6 of 6 keys right. Proxy uses the original language, which keeps the caller's own words and needs no translation. We had changed one question after an earlier run got 5 of 6 keys.
 
 ## What these numbers do not show
 
@@ -49,4 +49,6 @@ Samsung Galaxy S24, Android 17, calling Jio on 199, 26 December 2026:
 | 1 and 2 | Heard the whole Punjabi menu but pressed nothing. For "recharge problem" Proxy was not sure and asked the user. |
 | 3 | Pressed 3 for "my internet is slow", the right key. Then took noise for a person and missed the second menu. |
 
-Both problems have been fixed since. Neither fix has been tested on a real call yet.
+We have fixed both problems since.
+
+**Real call with both fixes:** _to be added._

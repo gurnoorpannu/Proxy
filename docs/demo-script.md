@@ -6,11 +6,11 @@ Record a real call if the phone test passes. If you use the practice call, keep 
 | --- | --- | --- |
 | 0:00 | You, looking at a phone | "My internet has been slow for a week. I have not called, because I know what happens: press 1, press 3, then music." |
 | 0:10 | Proxy, **Call** tab. Tap **Say it instead** and speak in Hindi or Punjabi | "So I tell Proxy what I need, in my own language." |
-| 0:20 | The request appears as text. Tap **Call with Proxy** | "It calls from my phone and my number." |
+| 0:20 | The request appears as text. Tap **Call with Proxy** | "It calls from my own phone, with my own number." |
 | 0:28 | Menu playing, transcript, "Pressed 3" | "Saaras writes down the menu. Prism picks the key, and Proxy presses it only when it is sure." |
 | 0:42 | **Waiting on hold for you**. Put the phone down, pour some tea | "Now it waits. I do not." |
 | 0:52 | Phone lights up, **A person answered** | "A real person. Proxy asks them to wait with a Bulbul voice, and calls me." |
-| 1:00 | Tap **I am here** and speak | "I do the talking. Proxy stops listening." |
+| 1:00 | Tap **I am here** and speak | "Proxy has already stopped listening. I do the talking." |
 | 1:10 | **Last call**, time and keys | "This is the time I did not spend on hold." |
 | 1:17 | The results table in the README | "In 32 scripted calls it pressed 23 of 23 keys right. The first run took an advert for a person. We fixed that and published both runs." |
 | 1:25 | App name | "Proxy. It waits, you talk." |
