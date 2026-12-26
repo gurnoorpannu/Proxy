@@ -7,7 +7,6 @@ import com.proxy.core.agent.LineKind
 import com.proxy.core.agent.Question
 import java.io.IOException
 import kotlinx.coroutines.runBlocking
-import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import mockwebserver3.MockResponse
@@ -59,7 +58,7 @@ class PrismJudgeTest {
         val json = parseObject(request.body!!.utf8())!!
         assertEquals("sarvam-prism", json["model"]!!.jsonPrimitive.content)
         assertEquals("To block a card press 2.", json["state"]!!.jsonObject["latest_line"]!!.jsonPrimitive.content)
-        assertEquals(1, json["state"]!!.jsonObject["heard_before"]!!.jsonArray.size)
+        assertEquals("For balance press 1. To block a card press 2.", json["state"]!!.jsonObject["menu"]!!.jsonPrimitive.content)
         val options = json["questions"]!!.jsonObject["key"]!!.jsonObject["criteria"]!!.jsonObject.keys
         assertEquals(setOf("press_1", "press_2", "wait", "none_fit"), options)
     }

@@ -33,4 +33,27 @@ class SpokenTextTest {
         assertTrue(SpokenText.mentionsPrivateDetails("कृपया अपना ओटीपी दर्ज करें"))
         assertFalse(SpokenText.mentionsPrivateDetails("Keep typing to see our shipping options"))
     }
+
+    @Test
+    fun `keeps each key with the option before it`() {
+        // As Saaras wrote part of the Jio menu on a real call.
+        val heard = listOf(
+            "नए ऑफर्स और रिचार्ज के लिए।\n1 नप्पो। पिछले 5 रिचार्ज की जानकारी के लिए।\n2 नप्पो। नेटवर्क की समस्याओं के लिए।",
+            "3 नप्पो। ਭਾਸ਼ਾ ਬਦਲਣ ਲਈ 6 ਨੱਪੋ।",
+        )
+        assertEquals(
+            """
+            नए ऑफर्स और रिचार्ज के लिए 1 नप्पो।
+            पिछले 5 रिचार्ज की जानकारी के लिए 2 नप्पो।
+            नेटवर्क की समस्याओं के लिए 3 नप्पो।
+            ਭਾਸ਼ਾ ਬਦਲਣ ਲਈ 6 ਨੱਪੋ।
+            """.trimIndent(),
+            SpokenText.menuRows(heard),
+        )
+    }
+
+    @Test
+    fun `leaves an English menu alone`() {
+        assertEquals("For cards, press 1. For loans, press 2.", SpokenText.menuRows(listOf("For cards, press 1.", "For loans, press 2.")))
+    }
 }

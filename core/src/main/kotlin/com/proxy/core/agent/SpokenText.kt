@@ -38,6 +38,23 @@ object SpokenText {
         "ओटीपी", "पिन", "सीवीवी", "पासवर्ड", "कार्ड नंबर", "ਓਟੀਪੀ", "ਪਿੰਨ", "ਪਿਨ", "ਪਾਸਵਰਡ", "ਕਾਰਡ ਨੰਬਰ",
     ).map(::normalize)
 
+    /** "For" in Hindi and Punjabi, which comes after the option and right before its key. */
+    private const val FOR = "(?:लिए|लिये|ਲਈ|ਲੀਏ)"
+    private const val PRESS = "(?:दबाएँ|दबाएं|दबाए|दबाइए|दबाइये|दबायें|दबाओ|नप्पो|नपो|ਦਬਾਓ|ਦਬਾਉ|ਦੱਬੋ|ਦਬਾਏਂ|ਨੱਪੋ|ਨਪੋ)"
+    private val stopBeforeKey = Regex("($FOR)\\s*[।.,…]+\\s*(?=[^\\s।.,]+\\s+$PRESS)")
+    private val afterPress = Regex("($PRESS)\\s*[।.,]*\\s*")
+
+    /**
+     * The menu with one option on each row. Transcripts often put a full stop between a Hindi or Punjabi option and
+     * its key, as in "For network. 3 press. For plans. 4 press.", which makes each key look like it belongs to the
+     * option after it.
+     */
+    fun menuRows(lines: List<String>): String =
+        lines.joinToString(" ") { it.replace('\n', ' ') }
+            .replace(stopBeforeKey, "$1 ")
+            .replace(afterPress, "$1।\n")
+            .trim()
+
     fun words(text: String): Set<String> = normalize(text).split(" ").filter(String::isNotEmpty).toSet()
 
     fun isRepeat(line: Set<String>, earlier: List<Set<String>>): Boolean =

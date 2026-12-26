@@ -4,6 +4,7 @@ import com.proxy.core.DtmfKey
 import com.proxy.core.agent.KeyOption
 import com.proxy.core.agent.LineKind
 import com.proxy.core.agent.Question
+import com.proxy.core.agent.SpokenText
 import com.proxy.core.agent.Verdict
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
@@ -15,9 +16,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.put
-import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
-import kotlinx.serialization.json.add
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -49,7 +48,7 @@ class PrismJudge(
         putJsonObject("state") {
             put("caller_wants", question.goal.request)
             put("caller_prefers_language", question.goal.language)
-            putJsonArray("heard_before") { question.lines.dropLast(1).forEach { add(it) } }
+            put("menu", SpokenText.menuRows(question.lines))
             put("latest_line", question.lines.last())
         }
         putJsonObject("questions") {
@@ -57,7 +56,7 @@ class PrismJudge(
             if (question.keys.isNotEmpty()) {
                 choice(
                     KEY,
-                    "Read heard_before and latest_line together as one phone menu. If it offers languages, the caller " +
+                    "menu is what the phone line has said so far. If it offers languages, the caller " +
                         "needs caller_prefers_language. Otherwise the caller needs caller_wants. What should the caller do now?",
                     question.keys.associate { it.id to "The menu says to press ${it.spoken} for what the caller needs now" } +
                         mapOf(
