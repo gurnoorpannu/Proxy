@@ -93,7 +93,7 @@ class PrismJudge(
     }
 
     private companion object {
-        const val MAX_RETRIES = 2
+        const val MAX_RETRIES = 4
         const val KIND = "kind"
         const val KEY = "key"
         const val WAIT = "wait"
