@@ -64,6 +64,7 @@ export JAVA_HOME=/opt/homebrew/opt/openjdk@17
 - Silenced capture returns exact zeros, so all-zero audio means the system blocked it.
 - Android does not let a microphone foreground service start from the background. Start capture from a tap.
 - Saaras live: `language_code=auto`, raw binary PCM frames. The language of each final can vary between lines.
+- After any change to the Prism request, rerun `:eval:run` and `:eval:replay`. Naming a state field "menu" once cut line recognition from 16 to 14 of 16.
 - Prism has a per-minute request limit on this plan. Send evaluation requests one at a time.
 - Set thresholds on Prism `probabilities`, not on `confidence`.
 - End emulator calls with `input keyevent 6`. `gsm cancel` does not end them.
