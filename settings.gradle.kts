@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "kataar"
-include(":core")
+rootProject.name = "proxy"
+include(":app", ":core")
