@@ -59,6 +59,43 @@ class CallAgentTest {
     }
 
     @Test
+    fun `waits when a new sentence starts before the last one is written down`() = runTest {
+        val agent = agent {
+            emit(SpeechEvent.Started)
+            emit(SpeechEvent.Ended)
+            emit(SpeechEvent.Started)
+            emit(SpeechEvent.Final("For balance, press 1."))
+            keepTalking()
+            emit(SpeechEvent.Final("To block your card, press 2."))
+            awaitCancellation()
+        }
+        val run = launch { agent.run() }
+        advanceTimeBy(8_000)
+        assertEquals("the menu is still playing", emptyList<DtmfKey>(), phone.pressed)
+        advanceTimeBy(5_000)
+        assertEquals(1, phone.pressed.size)
+        run.cancel()
+    }
+
+    @Test
+    fun `waits when one long sentence is written down in pieces`() = runTest {
+        val agent = agent {
+            emit(SpeechEvent.Started)
+            emit(SpeechEvent.Final("For balance, press 1."))
+            keepTalking()
+            emit(SpeechEvent.Final("To block your card, press 2."))
+            emit(SpeechEvent.Ended)
+            awaitCancellation()
+        }
+        val run = launch { agent.run() }
+        advanceTimeBy(8_000)
+        assertEquals("the menu is still playing", emptyList<DtmfKey>(), phone.pressed)
+        advanceTimeBy(5_000)
+        assertEquals(1, phone.pressed.size)
+        run.cancel()
+    }
+
+    @Test
     fun `taking over stops listening at once`() = runTest {
         val agent = agent { awaitCancellation() }
         val run = launch { agent.run() }
@@ -110,6 +147,11 @@ class CallAgentTest {
         judge = judge,
         clock = { currentTime },
     )
+
+    private suspend fun FlowCollector<SpeechEvent>.keepTalking() = repeat(20) {
+        delay(400)
+        emit(SpeechEvent.Partial("more words"))
+    }
 
     private suspend fun FlowCollector<SpeechEvent>.say(afterMillis: Long, text: String) {
         delay(afterMillis)
