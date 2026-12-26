@@ -32,3 +32,11 @@ tasks.register<JavaExec>("simulateCall") {
     workingDir = rootDir
     environment("SARVAM_API_KEY", sarvamApiKey)
 }
+
+tasks.register<JavaExec>("replay") {
+    description = "Runs the decision logic on a saved transcript. No phone and no audio."
+    mainClass = "com.proxy.eval.ReplayTranscriptKt"
+    classpath = sourceSets["main"].runtimeClasspath
+    workingDir = rootDir
+    environment("SARVAM_API_KEY", sarvamApiKey)
+}
