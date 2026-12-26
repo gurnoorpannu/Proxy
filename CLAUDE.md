@@ -4,9 +4,13 @@ Android app that calls a helpline from the user's own phone, presses through the
 
 ## Status
 
-Milestone 0 passed on a real phone. Milestone 1 is in progress.
+Milestone 0 passed on a real phone. Milestone 1 is built and waits for a real phone test: `docs/phone-test.md`.
 
-Test steps: `docs/milestone-0-phone-test.md`.
+Milestone 1 evidence so far, 26 December 2026:
+
+- Simulated call, made-up audio with Mac voices, real Saaras and Prism: pressed 1 for Hindi, pressed 2 for card block, waited through hold, noticed the agent. Run it with `./gradlew :eval:simulateCall --args="file.wav 'request' Hindi"`.
+- Prism on 16 made-up examples: 16 of 16 kinds and 6 of 6 keys right, in both the original language and English. Proxy uses the original, which keeps the caller's words and needs no translation. Run it with `./gradlew :eval:run`.
+- Android 17 emulator: capture allowed during a call, released on take over and hang-up, blocked audio explained to the user, 112 goes to the system dialer without starting the agent.
 
 Real phone results, Samsung Galaxy S24 (SM-S921E), Android 17, 26 December 2026:
 
@@ -17,7 +21,7 @@ Real phone results, Samsung Galaxy S24 (SM-S921E), Android 17, 26 December 2026:
 
 The realme 10 Pro 5G (RMX3660, Android 15) has the app installed but has not been tested.
 
-Checked on the Android 17 emulator only: dialer role, outgoing and incoming calls, 112 going to the system dialer, capture during a call, WAV and report, and one Saaras clip.
+Milestone 0 checks on the Android 17 emulator: dialer role, outgoing and incoming calls, 112 going to the system dialer, capture during a call, WAV and report, and one Saaras clip.
 
 ## Milestones
 
@@ -30,10 +34,10 @@ If time runs short, cut Milestone 2 features before reliability.
 
 ## Rules
 
-- Kotlin, Compose, coroutines and Flow. No backend. Decision logic goes in `:core`, which has no Android imports.
+- Kotlin, Compose, coroutines and Flow. No backend. Decision logic goes in `:core` and Sarvam clients in `:sarvam`, both without Android imports. `:eval` holds tools that spend real credits.
 - Never commit the API key. Debug builds read `sarvam.api.key` from `local.properties`. Release builds take it from Settings and store it encrypted.
 - Never enter or speak an OTP, PIN, CVV, password or card number. Hand over to the user.
-- Milestone 0 is the only build that may save call audio. After it, audio stays in memory.
+- Never save call audio. It stays in memory. Only the Milestone 0 build, tag `milestone-0`, saved it.
 - Tell the user that call audio goes to Sarvam.
 - Never invent a helpline number. Link any listed number to the company's official page.
 - Never place a call without a tap. Emergency numbers go to the system dialer.
@@ -58,4 +62,7 @@ export JAVA_HOME=/opt/homebrew/opt/openjdk@17
 - Compose is pinned to 2026.09.00 because later releases need Android SDK 37.1.
 - Silenced capture returns exact zeros, so all-zero audio means the system blocked it.
 - Android does not let a microphone foreground service start from the background. Start capture from a tap.
+- Saaras live: `language_code=auto`, raw binary PCM frames. The language of each final can vary between lines.
+- Set thresholds on Prism `probabilities`, not on `confidence`.
+- End emulator calls with `input keyevent 6`. `gsm cancel` does not end them.
 - Saaras REST: multipart `file`, `model=saaras:v4`, `language_code=unknown` for auto-detect, 30 s at most, 0.49 rupees a minute. A bad key returns 403.
