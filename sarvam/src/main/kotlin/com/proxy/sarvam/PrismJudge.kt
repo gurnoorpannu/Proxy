@@ -57,12 +57,12 @@ class PrismJudge(
             if (question.keys.isNotEmpty()) {
                 choice(
                     KEY,
-                    "Read heard_before and latest_line together as one phone menu. " +
-                        "What should the caller do to get caller_wants? For a language menu, use caller_prefers_language.",
-                    question.keys.associate { it.id to "The menu says to press ${it.spoken} for what the caller needs" } +
+                    "Read heard_before and latest_line together as one phone menu. If it offers languages, the caller " +
+                        "needs caller_prefers_language. Otherwise the caller needs caller_wants. What should the caller do now?",
+                    question.keys.associate { it.id to "The menu says to press ${it.spoken} for what the caller needs now" } +
                         mapOf(
-                            WAIT to "The menu says to stay on the line or wait for what the caller needs",
-                            NONE to "No option in the menu leads to what the caller needs",
+                            WAIT to "The menu says to stay on the line or wait for what the caller needs now",
+                            NONE to "No option in the menu leads to what the caller needs now",
                         ),
                 )
             }
