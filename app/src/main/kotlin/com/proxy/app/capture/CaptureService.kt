@@ -1,11 +1,13 @@
 package com.proxy.app.capture
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.media.AudioFormat
 import android.media.AudioRecord
@@ -118,7 +120,7 @@ class CaptureService : Service() {
         }
     }
 
-    @SuppressLint("MissingPermission") // startForeground already failed if RECORD_AUDIO was not granted.
+    @SuppressLint("MissingPermission") // start() checks RECORD_AUDIO.
     private fun openRecorder(): AudioRecord {
         val format = AudioFormat.Builder()
             .setSampleRate(Pcm.SAMPLE_RATE)
@@ -166,8 +168,15 @@ class CaptureService : Service() {
         private val _state = MutableStateFlow<CaptureState>(CaptureState.Idle)
         val state: StateFlow<CaptureState> = _state.asStateFlow()
 
-        fun start(context: Context) =
+        fun start(context: Context) {
+            if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) !=
+                PackageManager.PERMISSION_GRANTED
+            ) {
+                _state.value = CaptureState.Failed("Allow the microphone in Setup first.")
+                return
+            }
             ContextCompat.startForegroundService(context, Intent(context, CaptureService::class.java))
+        }
 
         fun stop(context: Context) {
             context.stopService(Intent(context, CaptureService::class.java))
