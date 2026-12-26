@@ -1,0 +1,153 @@
+package com.proxy.app.call
+
+import android.content.Context
+import android.content.Intent
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.proxy.app.ui.CapturePanel
+import com.proxy.app.ui.KeyPad
+import com.proxy.app.ui.ProxyTheme
+import com.proxy.core.clock
+import kotlinx.coroutines.delay
+
+class CallActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent {
+            ProxyTheme {
+                val call by CallRepository.call.collectAsStateWithLifecycle()
+                val controls = CallRepository.controls
+                val snapshot = call
+                if (snapshot == null || controls == null) {
+                    LaunchedEffect(Unit) { finishAndRemoveTask() }
+                } else {
+                    CallScreen(snapshot, controls)
+                }
+            }
+        }
+    }
+
+    companion object {
+        fun intent(context: Context): Intent =
+            Intent(context, CallActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+}
+
+@Composable
+private fun CallScreen(call: CallSnapshot, controls: CallControls) {
+    Scaffold { insets ->
+        Column(
+            Modifier.padding(insets).padding(16.dp).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(call.number, style = MaterialTheme.typography.headlineMedium)
+            Text(title(call.phase), style = MaterialTheme.typography.titleMedium)
+            when (call.phase) {
+                CallPhase.INCOMING -> IncomingButtons(controls)
+                CallPhase.CHOOSE_SIM -> SimButtons(call.sims, controls)
+                CallPhase.DIALING, CallPhase.ACTIVE, CallPhase.ON_HOLD -> LiveCall(call, controls)
+                CallPhase.ENDING -> Unit
+            }
+        }
+    }
+}
+
+@Composable
+private fun IncomingButtons(controls: CallControls) {
+    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        EndButton("Decline", controls, Modifier.weight(1f))
+        Button(onClick = controls::answer, modifier = Modifier.weight(1f).height(64.dp)) { Text("Answer") }
+    }
+}
+
+@Composable
+private fun SimButtons(sims: List<SimChoice>, controls: CallControls) {
+    sims.forEach { sim ->
+        Button(
+            onClick = { controls.chooseSim(sim.handle) },
+            modifier = Modifier.fillMaxWidth().height(64.dp),
+        ) { Text(sim.label) }
+    }
+    EndButton("Cancel", controls, Modifier.fillMaxWidth())
+}
+
+@Composable
+private fun LiveCall(call: CallSnapshot, controls: CallControls) {
+    call.connectedAtMillis?.let { CallTimer(it) }
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        FilterChip(
+            selected = call.isSpeakerOn,
+            onClick = { controls.setSpeaker(!call.isSpeakerOn) },
+            label = { Text("Loudspeaker") },
+        )
+        FilterChip(
+            selected = call.isMuted,
+            onClick = { controls.setMuted(!call.isMuted) },
+            label = { Text("Mute me") },
+        )
+    }
+    CapturePanel(startLabel = "Record this call")
+    KeyPad(onKey = controls::press, enabled = call.phase == CallPhase.ACTIVE)
+    EndButton("End call", controls, Modifier.fillMaxWidth())
+}
+
+@Composable
+private fun CallTimer(connectedAtMillis: Long) {
+    var elapsed by remember { mutableLongStateOf(0L) }
+    LaunchedEffect(connectedAtMillis) {
+        while (true) {
+            elapsed = (System.currentTimeMillis() - connectedAtMillis).coerceAtLeast(0)
+            delay(500)
+        }
+    }
+    Text(clock(elapsed), style = MaterialTheme.typography.titleLarge)
+}
+
+@Composable
+private fun EndButton(label: String, controls: CallControls, modifier: Modifier) {
+    Button(
+        onClick = controls::end,
+        modifier = modifier.height(64.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = MaterialTheme.colorScheme.error,
+            contentColor = MaterialTheme.colorScheme.onError,
+        ),
+    ) { Text(label) }
+}
+
+private fun title(phase: CallPhase): String = when (phase) {
+    CallPhase.INCOMING -> "Incoming call"
+    CallPhase.CHOOSE_SIM -> "Choose a SIM"
+    CallPhase.DIALING -> "Calling"
+    CallPhase.ACTIVE -> "Connected"
+    CallPhase.ON_HOLD -> "Call on hold"
+    CallPhase.ENDING -> "Ending call"
+}
