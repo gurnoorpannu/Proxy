@@ -4,7 +4,7 @@ Android app that calls a helpline from the user's own phone, presses through the
 
 ## Status
 
-Milestone 0 is built and waiting for the phone test. **Do not start Milestone 1** until the user confirms that a call recording has clear speech and that a key press moved a menu.
+Milestone 0 passed on a real phone. Milestone 1 is in progress.
 
 Test steps: `docs/milestone-0-phone-test.md`.
 
@@ -12,7 +12,8 @@ Real phone results, Samsung Galaxy S24 (SM-S921E), Android 17, 26 December 2026:
 
 - Confirmed by the user: speech recorded during a call on loudspeaker is clear.
 - Measured: muting the call turned the recording into exact zeros. Proxy must listen unmuted.
-- Still open: whether a key press moved the menu, and capture with the screen locked.
+- Confirmed by the user: pressing 1 on Jio's 199 menu switched it to Punjabi.
+- Still open: capture with the screen locked.
 
 The realme 10 Pro 5G (RMX3660, Android 15) has the app installed but has not been tested.
 
