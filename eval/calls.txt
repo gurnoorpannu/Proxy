@@ -199,3 +199,65 @@ Connecting you to an agent. This call may be recorded.
 
 Hello, Farah here, how may I assist you?
 = person
+
+# The calls below were written after the first run, together with the fix for the false alarm it found.
+
+@ New: a Punjabi advert on hold | Punjabi | ਮੇਰਾ ਨੈੱਟ ਨਹੀਂ ਚੱਲਦਾ
+ਕਿਰਪਾ ਕਰਕੇ ਲਾਈਨ ਤੇ ਬਣੇ ਰਹੋ।
+
+ਕੀ ਤੁਸੀਂ ਨਵਾਂ ਪਲਾਨ ਲੱਭ ਰਹੇ ਹੋ? ਸਾਡੇ ਪਰਿਵਾਰ ਪਲਾਨ ਬਾਰੇ ਪੁੱਛੋ।
+
+ਹਾਂਜੀ ਦੱਸੋ, ਕੀ ਪਰੇਸ਼ਾਨੀ ਆ ਰਹੀ ਹੈ?
+= person
+
+@ New: an advert with a greeting | Hindi | मेरा टीवी रिचार्ज नहीं हुआ
+आपकी कॉल हमारे लिए महत्वपूर्ण है, कृपया प्रतीक्षा करें।
+
+नमस्ते! क्या आपने हमारी नई वेबसाइट देखी? आज ही लॉग इन करें।
+
+सर, आपका कस्टमर नंबर बता दीजिए।
+= person
+
+@ New: two adverts in a row | English | I was charged twice
+Your call is important to us. Please hold.
+
+Tired of paper bills? Switch to e-bills today.
+
+Have you tried our chat service? Visit our website any time.
+
+Hey, thanks for waiting. What seems to be the problem?
+= person
+
+@ New: a person who only checks the line | Hindi | लोन की किस्त पूछनी है
+कृपया लाइन पर बने रहें।
+
+हेलो, आवाज़ आ रही है?
+= person
+
+@ New: a person who thanks the caller first | Hindi | मेरा पार्सल नहीं आया
+कृपया प्रतीक्षा करें, हम आपको अधिकारी से जोड़ रहे हैं।
+
+जी, लाइन पर बने रहने के लिए धन्यवाद। आपका ऑर्डर नंबर क्या है?
+= person
+
+@ New: hold, then another menu | English | I want to change my address
+All agents are busy. Please hold.
+
+To update your address, press 4. For a new card, press 5.
+
+= 4
+
+@ New: a feedback request | English | My meter reading is wrong
+For bills, press 1. For meter problems, press 2.
+
+= 2
+Would you like to give feedback after this call? Please stay on the line until the end.
+
+Hello, this is Meera from the meter department.
+= person
+
+@ New: office hours message | English | I need a doctor's appointment
+Our office is open from 9 AM to 6 PM. Please hold.
+
+Good morning, City Clinic, Anita here. Which doctor would you like to see?
+= person
