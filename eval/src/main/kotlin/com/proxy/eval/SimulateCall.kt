@@ -6,21 +6,24 @@ import com.proxy.core.agent.CallAgent
 import com.proxy.core.agent.Goal
 import com.proxy.core.agent.Phone
 import com.proxy.core.agent.PhoneStatus
+import com.proxy.core.agent.SpeechEvent
 import com.proxy.core.clock
 import com.proxy.sarvam.LiveSaaras
 import com.proxy.sarvam.PrismJudge
 import com.proxy.sarvam.TranscriptLanguage
 import java.io.File
 import javax.sound.sampled.AudioSystem
+import kotlin.system.exitProcess
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 
 /** A SIMULATION. Arguments: WAV file, request, language. Live transcription costs about half a rupee a minute. */
-fun main(args: Array<String>) = runBlocking {
+fun main(args: Array<String>): Unit = runBlocking {
     val (path, request, language) = args
     val apiKey = System.getenv("SARVAM_API_KEY").orEmpty().ifEmpty { error("Add sarvam.api.key to local.properties") }
     val audio = AudioSystem.getAudioInputStream(File(path)).use {
@@ -50,7 +53,7 @@ fun main(args: Array<String>) = runBlocking {
                     delay(4_000)
                     phone.status.value = PhoneStatus.ENDED
                 },
-            )
+            ).onEach { if (it !is SpeechEvent.Final) println("${clock(now())}      . $it") }
         },
         judge = { question ->
             prism.judge(question).also { println("${clock(now())}      ${it.kind} ${it.chanceOf(it.kind)}, best key ${it.bestKey}") }
@@ -79,4 +82,5 @@ fun main(args: Array<String>) = runBlocking {
     }
     delay(100)
     printing.cancel()
+    exitProcess(0) // The network library keeps threads alive for a minute.
 }
