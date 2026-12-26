@@ -10,9 +10,22 @@ class CaptureReportTest {
 
     @Test
     fun `a muted silent part does not hide working unmuted audio`() {
-        val report = CaptureReport("Test phone").add(speech, isMuted = false).add(silence, isMuted = true)
+        val report = CaptureReport("Test phone")
+            .add(speech, isMuted = false)
+            .add(silence, isMuted = true)
+            .add(silence, isMuted = true)
         assertEquals(SignalVerdict.SOUND_PRESENT, report.unmuted.verdict)
         assertEquals(SignalVerdict.BLOCKED, report.muted.verdict)
+    }
+
+    @Test
+    fun `speech left over from before the mute tap does not count as muted audio`() {
+        val report = CaptureReport("Test phone")
+            .add(speech, isMuted = false)
+            .add(speech, isMuted = true)
+            .add(silence, isMuted = true)
+        assertEquals(SignalVerdict.BLOCKED, report.muted.verdict)
+        assertEquals(3000, report.durationMillis)
     }
 
     @Test

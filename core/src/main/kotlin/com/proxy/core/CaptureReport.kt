@@ -11,11 +11,24 @@ data class CaptureReport(
     val muted: SignalStats = SignalStats(),
     val silencedByAndroid: Boolean = false,
     val events: List<CaptureEvent> = emptyList(),
+    private val settling: SignalStats = SignalStats(),
+    private val settledAtMillis: Long = 0,
+    private val wasMuted: Boolean? = null,
 ) {
-    val durationMillis: Long get() = unmuted.durationMillis + muted.durationMillis
+    val durationMillis: Long
+        get() = unmuted.durationMillis + muted.durationMillis + settling.durationMillis
 
-    fun add(stats: SignalStats, isMuted: Boolean): CaptureReport =
-        if (isMuted) copy(muted = muted + stats) else copy(unmuted = unmuted + stats)
+    /** Sets aside the first second after a mute change, because it still holds audio from before it. */
+    fun add(stats: SignalStats, isMuted: Boolean): CaptureReport {
+        val changed = wasMuted != null && wasMuted != isMuted
+        val settledAt = if (changed) durationMillis + SETTLE_MILLIS else settledAtMillis
+        val next = copy(wasMuted = isMuted, settledAtMillis = settledAt)
+        return when {
+            durationMillis < settledAt -> next.copy(settling = settling + stats)
+            isMuted -> next.copy(muted = muted + stats)
+            else -> next.copy(unmuted = unmuted + stats)
+        }
+    }
 
     fun log(text: String): CaptureReport = copy(events = events + CaptureEvent(durationMillis, text))
 
@@ -36,6 +49,10 @@ data class CaptureReport(
             "%s, %s, average %.1f dBFS, peak %.1f dBFS, %.1f%% zeros",
             stats.verdict, clock(stats.durationMillis), stats.rmsDbfs, stats.peakDbfs, stats.zeroPercent,
         )
+
+    private companion object {
+        const val SETTLE_MILLIS = 1000L
+    }
 }
 
 fun clock(millis: Long): String =
