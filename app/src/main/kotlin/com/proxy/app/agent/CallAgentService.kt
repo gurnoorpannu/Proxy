@@ -20,6 +20,7 @@ import com.proxy.app.call.CallRepository
 import com.proxy.app.call.CallSnapshot
 import com.proxy.core.DtmfKey
 import com.proxy.core.agent.CallAgent
+import com.proxy.core.agent.CallSession
 import com.proxy.core.agent.Goal
 import com.proxy.core.agent.Phone
 import com.proxy.core.agent.PhoneStatus
@@ -79,6 +80,7 @@ class CallAgentService : Service() {
 
     override fun onDestroy() {
         scope.cancel()
+        _agent.value?.let { _lastCall.value = it.view.value.session }
         _agent.value = null
         super.onDestroy()
     }
@@ -106,6 +108,11 @@ class CallAgentService : Service() {
 
         /** The agent on the current call, if the user asked for one. */
         val agent: StateFlow<CallAgent?> = _agent.asStateFlow()
+
+        private val _lastCall = MutableStateFlow<CallSession?>(null)
+
+        /** What happened on the last call, as text. Kept in memory until Proxy closes. */
+        val lastCall: StateFlow<CallSession?> = _lastCall.asStateFlow()
 
         /** Call from a tap, before placing the call. Returns a message for the user when it cannot start. */
         fun start(context: Context, goal: Goal): String? {

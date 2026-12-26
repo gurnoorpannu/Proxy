@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.proxy.app.agent.CallAgentService
 import com.proxy.app.call.isEmergency
 import com.proxy.app.call.placeCall
@@ -80,4 +81,6 @@ fun DialScreen(number: String, onNumberChange: (String) -> Unit) {
     problem?.let { Text(it, color = MaterialTheme.colorScheme.error) }
     OutlinedButton(onClick = { call(withProxy = false) }, modifier = Modifier.fillMaxWidth()) { Text("Call without Proxy") }
     KeyPad(onKey = { onNumberChange(number + it.char) })
+    val lastCall by CallAgentService.lastCall.collectAsStateWithLifecycle()
+    lastCall?.let { LastCall(it) }
 }

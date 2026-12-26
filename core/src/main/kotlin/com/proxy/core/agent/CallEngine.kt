@@ -133,16 +133,27 @@ class CallEngine(private val config: EngineConfig = EngineConfig()) {
             Step(session.copy(verdict = null)) // An introduction. The options come next.
         }
         return when {
-            chance < config.keyThreshold || option == KeyOption.NoneFit ->
-                askUser(session, "Proxy is not sure which key fits your request.", at)
+            chance < config.keyThreshold || option == KeyOption.NoneFit -> askUser(
+                session.log(at, "Best guess: ${describe(option)}, ${percent(chance)} sure"),
+                "Proxy is not sure which key fits your request.",
+                at,
+            )
             option is KeyOption.Press -> Step(
                 afterKey(session, option.key, at)
-                    .log(at, "Pressed ${option.key.char}, ${(chance * 100).roundToInt()}% sure"),
+                    .log(at, "Pressed ${option.key.char}, ${percent(chance)} sure"),
                 listOf(CallAction.Press(option.key)),
             )
             else -> Step(session.remember(emptySet()).copy(lines = emptyList(), verdict = null))
         }
     }
+
+    private fun describe(option: KeyOption): String = when (option) {
+        is KeyOption.Press -> "key ${option.key.char}"
+        KeyOption.Wait -> "wait"
+        KeyOption.NoneFit -> "no option fits"
+    }
+
+    private fun percent(chance: Double): String = "${(chance * 100).roundToInt()}%"
 
     private fun afterKey(session: CallSession, key: DtmfKey, at: Long): CallSession =
         session.remember(setOf(key)).copy(

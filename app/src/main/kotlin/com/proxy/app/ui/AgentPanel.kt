@@ -17,7 +17,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.proxy.core.agent.CallAgent
+import com.proxy.core.agent.CallSession
 import com.proxy.core.agent.CallState
+import com.proxy.core.clock
 
 @Composable
 fun AgentPanel(agent: CallAgent, isMuted: Boolean) {
@@ -26,7 +28,9 @@ fun AgentPanel(agent: CallAgent, isMuted: Boolean) {
     Card(Modifier.fillMaxWidth().height(PANEL_HEIGHT)) {
         Column(Modifier.padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(title(session.state), style = MaterialTheme.typography.headlineSmall)
-            session.needsUserReason?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            session.needsUserReason?.let {
+                Text("$it Press a key below and Proxy carries on.", color = MaterialTheme.colorScheme.error)
+            }
             if (session.state in listening) {
                 if (isMuted) Text("Unmute the call so Proxy can hear it.", color = MaterialTheme.colorScheme.error)
                 Button(onClick = agent::takeOver, modifier = Modifier.fillMaxWidth().height(64.dp)) {
@@ -39,6 +43,14 @@ fun AgentPanel(agent: CallAgent, isMuted: Boolean) {
             }
         }
     }
+}
+
+/** The whole log of the last call, with times. */
+@Composable
+fun LastCall(session: CallSession) {
+    val start = session.log.firstOrNull()?.atMillis ?: return
+    Text("Last call", style = MaterialTheme.typography.titleLarge)
+    session.log.forEach { Text("${clock(it.atMillis - start)}  ${it.text}", style = MaterialTheme.typography.bodyMedium) }
 }
 
 private val listening = setOf(CallState.MENU, CallState.HOLD, CallState.NEEDS_USER)
