@@ -1,4 +1,4 @@
-# Kataar
+# Proxy
 
 Android app that calls a helpline from the user's own phone, presses through the menu, waits on hold, and alerts the user when a real person answers. The user does the talking. Built for the Sarvam AI Year-End Hackathon, "Stop Procrastinating" track. Submissions close 12 AM IST, 30 December 2026.
 

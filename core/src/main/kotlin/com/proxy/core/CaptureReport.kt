@@ -1,4 +1,4 @@
-package com.kataar.core
+package com.proxy.core
 
 import java.util.Locale
 
@@ -20,7 +20,7 @@ data class CaptureReport(
     fun log(text: String): CaptureReport = copy(events = events + CaptureEvent(durationMillis, text))
 
     fun toText(): String = buildString {
-        appendLine("Kataar capture report")
+        appendLine("Proxy capture report")
         appendLine("Device: $device")
         appendLine("Length: ${clock(durationMillis)}")
         appendLine("Android reported silencing: ${if (silencedByAndroid) "yes" else "no"}")

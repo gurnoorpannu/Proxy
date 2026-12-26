@@ -1,4 +1,4 @@
-package com.kataar.core
+package com.proxy.core
 
 import kotlin.math.abs
 import kotlin.math.log10

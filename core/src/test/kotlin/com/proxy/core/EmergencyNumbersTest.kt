@@ -1,4 +1,4 @@
-package com.kataar.core
+package com.proxy.core
 
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

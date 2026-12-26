@@ -1,4 +1,4 @@
-package com.kataar.core
+package com.proxy.core
 
 /** A number that is safe to hand to the dialer: an optional leading +, then digits, * and #. */
 @JvmInline

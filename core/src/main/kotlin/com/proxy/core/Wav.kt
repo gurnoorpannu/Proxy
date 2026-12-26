@@ -1,4 +1,4 @@
-package com.kataar.core
+package com.proxy.core
 
 import java.io.Closeable
 import java.io.File

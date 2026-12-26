@@ -1,4 +1,4 @@
-package com.kataar.core
+package com.proxy.core
 
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json

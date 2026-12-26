@@ -1,4 +1,4 @@
-package com.kataar.core
+package com.proxy.core
 
 /** Backs up Android's own check, which can fail when the phone has no SIM or service. */
 object EmergencyNumbers {
