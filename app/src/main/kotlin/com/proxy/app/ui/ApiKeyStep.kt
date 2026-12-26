@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -19,7 +20,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -33,12 +36,16 @@ import kotlinx.coroutines.launch
 fun ApiKeyStep() {
     val store = ApiKeyStore(LocalContext.current)
     val scope = rememberCoroutineScope()
+    val focus = LocalFocusManager.current
     var isEditing by remember { mutableStateOf(store.read().isEmpty()) }
     var isChecking by remember { mutableStateOf(false) }
     var typed by remember { mutableStateOf("") }
     var problem by remember { mutableStateOf<String?>(null) }
 
+    val canSave = typed.isNotBlank() && !isChecking
+
     fun checkAndSave() {
+        focus.clearFocus() // Closes the keyboard, which would cover the answer.
         isChecking = true
         scope.launch {
             val apiKey = typed.trim()
@@ -67,11 +74,12 @@ fun ApiKeyStep() {
                 label = { Text(stringResource(R.string.setup_key_label)) },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { if (canSave) checkAndSave() }),
                 modifier = Modifier.fillMaxWidth(),
             )
             problem?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-            Button(onClick = ::checkAndSave, enabled = typed.isNotBlank() && !isChecking) {
+            Button(onClick = ::checkAndSave, enabled = canSave) {
                 Text(stringResource(if (isChecking) R.string.setup_key_checking else R.string.setup_key_save))
             }
         }
