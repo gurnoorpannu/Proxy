@@ -24,6 +24,11 @@ interface Phone {
     fun prepareToListen()
 
     fun press(key: DtmfKey)
+
+    /** A person is on the line and is waiting for the user. */
+    fun personAnswered()
+
+    fun needsUser()
 }
 
 data class AgentView(val session: CallSession, val partial: String = "")
@@ -85,7 +90,8 @@ class CallAgent(
                         judging?.cancel()
                         _view.update { it.copy(partial = "") }
                     }
-                    is CallAction.AskUser, CallAction.AlertHuman -> Unit // The screen shows these from the session.
+                    is CallAction.AskUser -> phone.needsUser()
+                    CallAction.AlertHuman -> phone.personAnswered()
                 }
             }
             if (step.session.state == CallState.ENDED) break

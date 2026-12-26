@@ -1,5 +1,6 @@
 package com.proxy.app.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,10 +16,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.proxy.app.R
+import com.proxy.app.agent.CallAgentService
 import com.proxy.core.agent.CallAgent
-import com.proxy.core.agent.CallSession
 import com.proxy.core.agent.CallState
 import com.proxy.core.clock
 
@@ -28,49 +31,53 @@ fun AgentPanel(agent: CallAgent, isMuted: Boolean) {
     val session = view.session
     Card(Modifier.fillMaxWidth().height(PANEL_HEIGHT)) {
         Column(Modifier.padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(title(session.state), style = MaterialTheme.typography.headlineSmall)
-            session.needsUserReason?.let {
-                Text("$it Press a key below and Proxy carries on.", color = MaterialTheme.colorScheme.error)
+            val waited = if (session.state == CallState.HOLD) "  ${clock(session.proxyMillis)}" else ""
+            Text(stringResource(title(session.state)) + waited, style = MaterialTheme.typography.headlineSmall)
+            session.needsUser?.let {
+                Text("${words(it)} ${stringResource(R.string.press_hint)}", color = MaterialTheme.colorScheme.error)
             }
             if (session.state in listening) {
-                if (isMuted) Text("Unmute the call so Proxy can hear it.", color = MaterialTheme.colorScheme.error)
+                if (isMuted) Text(stringResource(R.string.unmute_hint), color = MaterialTheme.colorScheme.error)
                 Button(onClick = agent::takeOver, modifier = Modifier.fillMaxWidth().height(64.dp)) {
-                    Text("Take over", style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(R.string.take_over), style = MaterialTheme.typography.titleLarge)
                 }
             }
             if (session.state == CallState.HUMAN) {
+                SayFirst()
                 OutlinedButton(onClick = agent::handBack, modifier = Modifier.fillMaxWidth().height(64.dp)) {
-                    Text("Not a person? Hand back to Proxy")
+                    Text(stringResource(R.string.hand_back))
                 }
             }
             if (view.partial.isNotEmpty()) Text(view.partial, color = MaterialTheme.colorScheme.secondary)
-            session.log.takeLast(SHOWN_LINES).asReversed().forEach {
-                Text(it.text, style = MaterialTheme.typography.bodyMedium)
+            session.log.takeLast(SHOWN_NOTES).asReversed().forEach {
+                Text(words(it.note), style = MaterialTheme.typography.bodyLarge)
             }
         }
     }
 }
 
-/** The whole log of the last call, with times. */
+/** A sentence the user can open with, so that they do not have to think of one while a person waits. */
 @Composable
-fun LastCall(session: CallSession) {
-    val start = session.log.firstOrNull()?.atMillis ?: return
-    Text("Last call", style = MaterialTheme.typography.titleLarge)
-    session.log.forEach { Text("${clock(it.atMillis - start)}  ${it.text}", style = MaterialTheme.typography.bodyMedium) }
+fun SayFirst() {
+    val sentence by CallAgentService.sayFirst.collectAsStateWithLifecycle()
+    if (sentence.isEmpty()) return
+    Text(stringResource(R.string.say_first), style = MaterialTheme.typography.titleMedium)
+    Text(sentence, style = MaterialTheme.typography.headlineSmall)
 }
 
 private val listening = setOf(CallState.MENU, CallState.HOLD, CallState.NEEDS_USER)
 
-private const val SHOWN_LINES = 6
+private const val SHOWN_NOTES = 6
 
 /** Fixed, so that the keys and End call below never move under a finger. */
-private val PANEL_HEIGHT = 240.dp
+private val PANEL_HEIGHT = 260.dp
 
-private fun title(state: CallState): String = when (state) {
-    CallState.IDLE, CallState.DIALING -> "Calling"
-    CallState.MENU -> "Listening to the menu"
-    CallState.HOLD -> "Waiting on hold"
-    CallState.HUMAN -> "Your turn to talk"
-    CallState.NEEDS_USER -> "Proxy needs you"
-    CallState.ENDED -> "Call ended"
+@StringRes
+private fun title(state: CallState): Int = when (state) {
+    CallState.IDLE, CallState.DIALING -> R.string.phase_dialing
+    CallState.MENU -> R.string.state_menu
+    CallState.HOLD -> R.string.state_hold
+    CallState.HUMAN -> R.string.state_human
+    CallState.NEEDS_USER -> R.string.state_needs_user
+    CallState.ENDED -> R.string.state_ended
 }

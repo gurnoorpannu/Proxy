@@ -5,6 +5,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
@@ -20,12 +22,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.proxy.app.ui.DialScreen
 import com.proxy.app.ui.ProxyTheme
 import com.proxy.app.ui.SetupScreen
+import com.proxy.app.ui.isSetUp
 
-private enum class Page(val title: String) { SETUP("Setup"), DIAL("Dial") }
+private enum class Page(@param:StringRes val title: Int) { SETUP(R.string.tab_setup), DIAL(R.string.tab_call) }
 
 class MainActivity : ComponentActivity() {
     private var number by mutableStateOf("")
@@ -35,6 +39,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         if (savedInstanceState == null) {
+            if (isSetUp(this)) page = Page.DIAL
             showNumberFrom(intent)
         } else {
             number = savedInstanceState.getString(NUMBER, "")
@@ -47,7 +52,7 @@ class MainActivity : ComponentActivity() {
                         Column(Modifier.statusBarsPadding()) {
                             PrimaryTabRow(selectedTabIndex = page.ordinal) {
                                 Page.entries.forEach {
-                                    Tab(selected = page == it, onClick = { page = it }, text = { Text(it.title) })
+                                    Tab(selected = page == it, onClick = { page = it }, text = { Text(stringResource(it.title), style = MaterialTheme.typography.titleMedium) })
                                 }
                             }
                         }

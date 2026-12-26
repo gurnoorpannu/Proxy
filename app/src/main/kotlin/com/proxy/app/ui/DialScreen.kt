@@ -1,11 +1,15 @@
 package com.proxy.app.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -18,33 +22,40 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.proxy.app.R
 import com.proxy.app.agent.CallAgentService
+import com.proxy.app.agent.PracticeCall
 import com.proxy.app.call.isEmergency
 import com.proxy.app.call.placeCall
 import com.proxy.core.DialNumber
+import com.proxy.core.Language
 import com.proxy.core.agent.Goal
-
-private val languages = listOf("Hindi", "English", "Punjabi")
 
 @Composable
 fun DialScreen(number: String, onNumberChange: (String) -> Unit) {
     val context = LocalContext.current
+    val appLanguage = languageOf(LocalConfiguration.current.locales[0])
     var request by rememberSaveable { mutableStateOf("") }
-    var language by rememberSaveable { mutableStateOf(languages.first()) }
-    var problem by remember { mutableStateOf<String?>(null) }
+    var sayFirst by rememberSaveable { mutableStateOf("") }
+    var language by rememberSaveable { mutableStateOf(appLanguage) }
+    val practiceRequest = stringResource(R.string.practice_request)
+    var problem by remember { mutableStateOf<Int?>(null) }
 
     fun call(withProxy: Boolean) {
         val parsed = DialNumber.parse(number)
         problem = when {
-            parsed == null -> "Enter a valid phone number."
+            parsed == null -> R.string.error_number
             context.isEmergency(parsed) -> context.placeCall(parsed) // Opens the system dialer.
-            withProxy && request.isBlank() -> "Say what you need, so Proxy can choose the right option."
+            withProxy && request.isBlank() -> R.string.error_request
             else -> {
-                val cannotListen = if (withProxy) CallAgentService.start(context, Goal(request.trim(), language)) else null
+                val cannotListen =
+                    if (withProxy) CallAgentService.start(context, Goal(request.trim(), language), sayFirst) else null
                 cannotListen ?: context.placeCall(parsed)?.also { CallAgentService.stop(context) }
             }
         }
@@ -53,7 +64,7 @@ fun DialScreen(number: String, onNumberChange: (String) -> Unit) {
     OutlinedTextField(
         value = number,
         onValueChange = onNumberChange,
-        label = { Text("Helpline number") },
+        label = { Text(stringResource(R.string.number_label)) },
         singleLine = true,
         textStyle = MaterialTheme.typography.headlineSmall,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
@@ -61,26 +72,61 @@ fun DialScreen(number: String, onNumberChange: (String) -> Unit) {
     )
     OutlinedTextField(
         value = request,
-        onValueChange = { request = it },
-        label = { Text("What do you need?") },
-        placeholder = { Text("Example: SIM recharge problem") },
+        onValueChange = {
+            request = it
+            sayFirst = "" // It was written for the old request.
+        },
+        label = { Text(stringResource(R.string.request_label)) },
+        placeholder = { Text(stringResource(R.string.request_example)) },
+        textStyle = MaterialTheme.typography.titleLarge,
         modifier = Modifier.fillMaxWidth(),
     )
+    SpeakButton(
+        onUnderstood = {
+            request = it.request
+            sayFirst = it.sayFirst
+            language = it.language
+        },
+    )
+    Text(stringResource(R.string.call_language), style = MaterialTheme.typography.titleMedium)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        languages.forEach {
-            FilterChip(selected = language == it, onClick = { language = it }, label = { Text(it) })
+        Language.entries.forEach {
+            FilterChip(
+                selected = language == it,
+                onClick = { language = it },
+                label = { Text(it.ownName, style = MaterialTheme.typography.titleMedium) },
+            )
         }
     }
-    Button(onClick = { call(withProxy = true) }, modifier = Modifier.fillMaxWidth().height(64.dp)) {
-        Text("Call with Proxy", style = MaterialTheme.typography.titleLarge)
+    Button(onClick = { call(withProxy = true) }, modifier = Modifier.fillMaxWidth().height(72.dp)) {
+        Text(stringResource(R.string.call_with_proxy), style = MaterialTheme.typography.headlineSmall)
     }
-    Text(
-        "Proxy sends the call audio to Sarvam AI to turn it into text. The audio is not saved.",
-        style = MaterialTheme.typography.bodySmall,
+    problem?.let {
+        Text(stringResource(it), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.titleMedium)
+    }
+    Text(stringResource(R.string.audio_notice), style = MaterialTheme.typography.bodyMedium)
+    OutlinedButton(onClick = { call(withProxy = false) }, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+        Text(stringResource(R.string.call_without_proxy))
+    }
+    PracticeCard(
+        onStart = {
+            val goal = Goal(request.trim().ifEmpty { practiceRequest }, language)
+            problem = PracticeCall.start(context, goal, if (request.isBlank()) "" else sayFirst)
+        },
     )
-    problem?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-    OutlinedButton(onClick = { call(withProxy = false) }, modifier = Modifier.fillMaxWidth()) { Text("Call without Proxy") }
-    KeyPad(onKey = { onNumberChange(number + it.char) })
     val lastCall by CallAgentService.lastCall.collectAsStateWithLifecycle()
     lastCall?.let { LastCall(it) }
+}
+
+@Composable
+private fun PracticeCard(onStart: () -> Unit) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.practice_title), style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.practice_detail))
+            FilledTonalButton(onClick = onStart, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+                Text(stringResource(R.string.practice_start), style = MaterialTheme.typography.titleMedium)
+            }
+        }
+    }
 }

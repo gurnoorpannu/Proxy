@@ -1,7 +1,6 @@
 package com.proxy.core.agent
 
 import com.proxy.core.DtmfKey
-import kotlin.math.roundToInt
 
 data class EngineConfig(
     val keyThreshold: Double = 0.7,
@@ -26,23 +25,31 @@ data class EngineConfig(
 class CallEngine(private val config: EngineConfig = EngineConfig()) {
 
     fun reduce(session: CallSession, event: CallEvent): Step {
+        val listenedMillis = if (session.isListening) event.atMillis - session.updatedAtMillis else 0
+        return react(
+            session.copy(proxyMillis = session.proxyMillis + listenedMillis, updatedAtMillis = event.atMillis),
+            event,
+        )
+    }
+
+    private fun react(session: CallSession, event: CallEvent): Step {
         val at = event.atMillis
         return when (event) {
             is CallEvent.Dialing -> Step(session.copy(state = CallState.DIALING))
             is CallEvent.Connected -> Step(
-                session.copy(state = CallState.MENU, lastSpeechAtMillis = at).log(at, "Connected"),
+                session.copy(state = CallState.MENU, lastSpeechAtMillis = at).log(at, Note.Connected),
                 listOf(CallAction.StartListening),
             )
             is CallEvent.UserHandedBack -> if (session.state == CallState.HUMAN) handedBack(session, at) else Step(session)
             is CallEvent.Ended ->
-                Step(session.copy(state = CallState.ENDED).log(at, "Call ended"), listOf(CallAction.StopListening))
+                Step(session.copy(state = CallState.ENDED).log(at, Note.Ended), listOf(CallAction.StopListening))
             else -> if (session.isListening) listen(session, event) else Step(session)
         }
     }
 
     private fun handedBack(session: CallSession, at: Long): Step = Step(
         session.copy(state = CallState.MENU, lines = emptyList(), verdict = null, lastSpeechAtMillis = at)
-            .log(at, "You handed the call back"),
+            .log(at, Note.UserHandedBack),
         listOf(CallAction.StartListening),
     )
 
@@ -53,11 +60,11 @@ class CallEngine(private val config: EngineConfig = EngineConfig()) {
             is CallEvent.Heard -> heard(session, event.text, at)
             is CallEvent.Judged ->
                 if (event.questionId == session.question?.id) judged(session, event.verdict, at) else Step(session)
-            is CallEvent.Trouble -> askUser(session, event.message, at)
+            is CallEvent.Trouble -> askUser(session, Reason.Trouble(event.message), at)
             is CallEvent.UserPressed ->
-                Step(afterKey(session, event.key, at).copy(needsUserReason = null).log(at, "You pressed ${event.key.char}"))
+                Step(afterKey(session, event.key, at).copy(needsUser = null).log(at, Note.UserPressed(event.key)))
             is CallEvent.UserTookOver -> Step(
-                session.copy(state = CallState.HUMAN, needsUserReason = null).log(at, "You took over"),
+                session.copy(state = CallState.HUMAN, needsUser = null).log(at, Note.UserTookOver),
                 listOf(CallAction.StopListening),
             )
             is CallEvent.Tick -> tick(session, at)
@@ -83,7 +90,7 @@ class CallEngine(private val config: EngineConfig = EngineConfig()) {
                 question = question,
                 verdict = null,
                 lastSpeechAtMillis = at,
-            ).log(at, "Heard: $text"),
+            ).log(at, Note.Heard(text)),
             listOf(CallAction.Ask(question)),
         )
     }
@@ -93,12 +100,12 @@ class CallEngine(private val config: EngineConfig = EngineConfig()) {
         val isWaitingForUser = session.state == CallState.NEEDS_USER
         return when {
             isHuman(line, verdict) -> Step(
-                session.copy(state = CallState.HUMAN, needsUserReason = null).log(at, "A person answered"),
+                session.copy(state = CallState.HUMAN, needsUser = null).log(at, Note.PersonAnswered),
                 listOf(CallAction.StopListening, CallAction.AlertHuman),
             )
             isWaitingForUser -> Step(session)
             asksForPrivateDetails(line, verdict) ->
-                askUser(session, "The call is asking for private details. Only you should enter them.", at)
+                askUser(session, Reason.PrivateDetails, at)
             verdict.kind == LineKind.HOLD -> Step(session.copy(state = CallState.HOLD, lines = emptyList()))
             verdict.kind == LineKind.MENU -> answerMenu(session.copy(state = CallState.MENU, verdict = verdict), at)
             else -> Step(session)
@@ -137,35 +144,26 @@ class CallEngine(private val config: EngineConfig = EngineConfig()) {
 
         val visit = session.visitTo(session.menuText)
         if (visit != null && visit.count + 1 >= config.maxMenuVisits) {
-            return askUser(session, "The same menu keeps coming back.", at)
+            return askUser(session, Reason.SameMenuAgain, at)
         }
         val (option, chance) = verdict.bestKey ?: return if (visit != null) {
-            askUser(session, "The same menu came back and Proxy has tried what it offered.", at)
+            askUser(session, Reason.NothingLeftToTry, at)
         } else {
             Step(session.copy(verdict = null)) // An introduction. The options come next.
         }
         return when {
             chance < config.keyThreshold || option == KeyOption.NoneFit -> askUser(
-                session.log(at, "Best guess: ${describe(option)}, ${percent(chance)} sure"),
-                "Proxy is not sure which key fits your request.",
+                session.log(at, Note.BestGuess(option, chance)),
+                Reason.NotSure,
                 at,
             )
             option is KeyOption.Press -> Step(
-                afterKey(session, option.key, at)
-                    .log(at, "Pressed ${option.key.char}, ${percent(chance)} sure"),
+                afterKey(session, option.key, at).log(at, Note.Pressed(option.key, chance)),
                 listOf(CallAction.Press(option.key)),
             )
             else -> Step(session.remember(emptySet()).copy(lines = emptyList(), verdict = null))
         }
     }
-
-    private fun describe(option: KeyOption): String = when (option) {
-        is KeyOption.Press -> "key ${option.key.char}"
-        KeyOption.Wait -> "wait"
-        KeyOption.NoneFit -> "no option fits"
-    }
-
-    private fun percent(chance: Double): String = "${(chance * 100).roundToInt()}%"
 
     private fun afterKey(session: CallSession, key: DtmfKey, at: Long): CallSession =
         session.remember(setOf(key)).copy(
@@ -176,10 +174,10 @@ class CallEngine(private val config: EngineConfig = EngineConfig()) {
             lastSpeechAtMillis = at,
         )
 
-    private fun askUser(session: CallSession, reason: String, at: Long): Step {
+    private fun askUser(session: CallSession, reason: Reason, at: Long): Step {
         if (session.state == CallState.NEEDS_USER) return Step(session)
         return Step(
-            session.copy(state = CallState.NEEDS_USER, needsUserReason = reason, verdict = null).log(at, reason),
+            session.copy(state = CallState.NEEDS_USER, needsUser = reason, verdict = null).log(at, Note.NeedsUser(reason)),
             listOf(CallAction.AskUser(reason)),
         )
     }
@@ -206,7 +204,7 @@ class CallEngine(private val config: EngineConfig = EngineConfig()) {
         return copy(visits = visits - visit + updated)
     }
 
-    private fun CallSession.log(at: Long, text: String): CallSession = copy(log = log + LogEntry(at, text))
+    private fun CallSession.log(at: Long, note: Note): CallSession = copy(log = log + LogEntry(at, note))
 
     private companion object {
         const val MAX_LINES = 12

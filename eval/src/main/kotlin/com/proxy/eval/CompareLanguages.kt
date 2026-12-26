@@ -1,6 +1,7 @@
 package com.proxy.eval
 
 import com.proxy.core.DtmfKey
+import com.proxy.core.Language
 import com.proxy.core.DtmfKey.FOUR
 import com.proxy.core.DtmfKey.ONE
 import com.proxy.core.DtmfKey.THREE
@@ -29,9 +30,9 @@ private class Example(
     val goal: Goal, val kind: LineKind, val key: DtmfKey?, val original: List<String>, val english: List<String>,
 )
 
-private val block = Goal("Block my lost debit card", "Hindi")
-private val bill = Goal("ਮੇਰਾ ਬਿੱਲ ਜ਼ਿਆਦਾ ਆਇਆ ਹੈ", "Punjabi")
-private val refund = Goal("refund nahi aaya", "Hindi")
+private val block = Goal("Block my lost debit card", Language.HINDI)
+private val bill = Goal("ਮੇਰਾ ਬਿੱਲ ਜ਼ਿਆਦਾ ਆਇਆ ਹੈ", Language.PUNJABI)
+private val refund = Goal("refund nahi aaya", Language.HINDI)
 
 private val examples = listOf(
     Example(block, MENU, ONE, listOf("हिंदी के लिए 1 दबाएँ।", "अंग्रेज़ी के लिए 2 दबाएँ।"), listOf("For Hindi, press 1.", "For English, press 2.")),

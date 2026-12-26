@@ -20,7 +20,7 @@ fun main(args: Array<String>) = runBlocking {
     println("SIMULATION, not a real call")
     val gate = Semaphore(1) // Faster goes over the Prism rate limit.
     args.drop(2)
-        .map { request -> async { request to gate.withPermit { replay(prism, lines, Goal(request, args[1])) } } }
+        .map { request -> async { request to gate.withPermit { replay(prism, lines, Goal(request, languageNamed(args[1]))) } } }
         .awaitAll()
         .forEach { (request, report) -> println("\n$request\n$report") }
 }

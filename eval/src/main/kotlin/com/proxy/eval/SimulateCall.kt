@@ -36,11 +36,13 @@ fun main(args: Array<String>): Unit = runBlocking {
         override val status = MutableStateFlow(PhoneStatus.CONNECTED)
         override fun prepareToListen() = Unit
         override fun press(key: DtmfKey) = println("${clock(now())}  >>> KEY ${key.char}")
+        override fun personAnswered() = println("${clock(now())}  >>> PERSON")
+        override fun needsUser() = println("${clock(now())}  >>> ASKS USER")
     }
     val prism = PrismJudge(apiKey)
     val saaras = LiveSaaras(apiKey, TranscriptLanguage.ORIGINAL)
     val agent = CallAgent(
-        goal = Goal(request, language),
+        goal = Goal(request, languageNamed(language)),
         phone = phone,
         listen = {
             saaras.transcribe(
@@ -65,7 +67,7 @@ fun main(args: Array<String>): Unit = runBlocking {
         var shown = 0
         var state = agent.view.value.session.state
         agent.view.collect { view ->
-            view.session.log.drop(shown).forEach { println("${clock(it.atMillis)}  ${it.text}") }
+            view.session.log.drop(shown).forEach { println("${clock(it.atMillis)}  ${it.note}") }
             shown = view.session.log.size
             if (view.session.state != state) println("${clock(now())}  [${view.session.state}]")
             state = view.session.state

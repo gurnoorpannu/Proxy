@@ -6,6 +6,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -28,11 +29,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.proxy.app.R
 import com.proxy.app.agent.CallAgentService
 import com.proxy.app.ui.AgentPanel
 import com.proxy.app.ui.KeyPad
+import com.proxy.app.ui.PersonAnswered
 import com.proxy.app.ui.ProxyTheme
 import com.proxy.core.clock
 import kotlinx.coroutines.delay
@@ -49,13 +53,29 @@ class CallActivity : ComponentActivity() {
                 if (snapshot == null || controls == null) {
                     LaunchedEffect(Unit) { finishAndRemoveTask() }
                 } else {
-                    CallScreen(snapshot, controls)
+                    val agent by CallAgentService.agent.collectAsStateWithLifecycle()
+                    val isPersonWaiting by CallAgentService.isPersonWaiting.collectAsStateWithLifecycle()
+                    agent?.takeIf { isPersonWaiting }?.let { PersonAnswered(it, snapshot) } ?: CallScreen(snapshot, controls)
                 }
             }
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        isOnScreen = true
+    }
+
+    override fun onStop() {
+        isOnScreen = false
+        super.onStop()
+    }
+
     companion object {
+        /** Whether the user can already see the call, so that no banner has to cover it. */
+        var isOnScreen = false
+            private set
+
         fun intent(context: Context): Intent =
             Intent(context, CallActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }
@@ -70,7 +90,7 @@ private fun CallScreen(call: CallSnapshot, controls: CallControls) {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(call.number, style = MaterialTheme.typography.headlineMedium)
-            Text(title(call.phase), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(title(call.phase)), style = MaterialTheme.typography.titleMedium)
             when (call.phase) {
                 CallPhase.INCOMING -> IncomingButtons(controls)
                 CallPhase.CHOOSE_SIM -> SimButtons(call.sims, controls)
@@ -84,8 +104,8 @@ private fun CallScreen(call: CallSnapshot, controls: CallControls) {
 @Composable
 private fun IncomingButtons(controls: CallControls) {
     Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        EndButton("Decline", controls, Modifier.weight(1f))
-        Button(onClick = controls::answer, modifier = Modifier.weight(1f).height(64.dp)) { Text("Answer") }
+        EndButton(stringResource(R.string.decline), controls, Modifier.weight(1f))
+        Button(onClick = controls::answer, modifier = Modifier.weight(1f).height(64.dp)) { Text(stringResource(R.string.answer)) }
     }
 }
 
@@ -97,28 +117,28 @@ private fun SimButtons(sims: List<SimChoice>, controls: CallControls) {
             modifier = Modifier.fillMaxWidth().height(64.dp),
         ) { Text(sim.label) }
     }
-    EndButton("Cancel", controls, Modifier.fillMaxWidth())
+    EndButton(stringResource(R.string.cancel), controls, Modifier.fillMaxWidth())
 }
 
 @Composable
 private fun LiveCall(call: CallSnapshot, controls: CallControls) {
     call.connectedAtMillis?.let { CallTimer(it) }
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    if (!call.isPractice) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         FilterChip(
             selected = call.isSpeakerOn,
             onClick = { controls.setSpeaker(!call.isSpeakerOn) },
-            label = { Text("Loudspeaker") },
+            label = { Text(stringResource(R.string.loudspeaker)) },
         )
         FilterChip(
             selected = call.isMuted,
             onClick = { controls.setMuted(!call.isMuted) },
-            label = { Text("Mute me") },
+            label = { Text(stringResource(R.string.mute)) },
         )
     }
     val agent by CallAgentService.agent.collectAsStateWithLifecycle()
     agent?.let { AgentPanel(it, call.isMuted) }
     KeyPad(onKey = { key -> agent?.press(key) ?: controls.press(key) }, enabled = call.phase == CallPhase.ACTIVE)
-    EndButton("End call", controls, Modifier.fillMaxWidth())
+    EndButton(stringResource(R.string.end_call), controls, Modifier.fillMaxWidth())
 }
 
 @Composable
@@ -145,11 +165,12 @@ private fun EndButton(label: String, controls: CallControls, modifier: Modifier)
     ) { Text(label) }
 }
 
-private fun title(phase: CallPhase): String = when (phase) {
-    CallPhase.INCOMING -> "Incoming call"
-    CallPhase.CHOOSE_SIM -> "Choose a SIM"
-    CallPhase.DIALING -> "Calling"
-    CallPhase.ACTIVE -> "Connected"
-    CallPhase.ON_HOLD -> "Call on hold"
-    CallPhase.ENDING -> "Ending call"
+@StringRes
+private fun title(phase: CallPhase): Int = when (phase) {
+    CallPhase.INCOMING -> R.string.phase_incoming
+    CallPhase.CHOOSE_SIM -> R.string.phase_choose_sim
+    CallPhase.DIALING -> R.string.phase_dialing
+    CallPhase.ACTIVE -> R.string.phase_active
+    CallPhase.ON_HOLD -> R.string.phase_on_hold
+    CallPhase.ENDING -> R.string.phase_ending
 }

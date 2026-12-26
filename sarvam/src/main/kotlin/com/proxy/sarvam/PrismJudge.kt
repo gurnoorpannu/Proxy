@@ -7,9 +7,7 @@ import com.proxy.core.agent.Question
 import com.proxy.core.agent.SpokenText
 import com.proxy.core.agent.Verdict
 import java.io.IOException
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.JsonPrimitive
@@ -19,9 +17,6 @@ import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.Request
-import okhttp3.RequestBody.Companion.toRequestBody
 
 /** Asks Sarvam Prism what was heard and which key fits. https://docs.sarvam.ai/api-reference/decisions/systemone */
 class PrismJudge(
@@ -30,26 +25,21 @@ class PrismJudge(
     private val retryDelayMillis: Long = 500,
 ) {
     /** @throws IOException with a message for the user when Prism cannot answer. */
-    suspend fun judge(question: Question): Verdict = withContext(Dispatchers.IO) {
-        val request = Request.Builder()
-            .url(endpoint)
-            .header(API_KEY_HEADER, apiKey)
-            .post(requestBody(question).toString().toRequestBody("application/json".toMediaType()))
-            .build()
+    suspend fun judge(question: Question): Verdict {
+        val body = requestBody(question)
         repeat(MAX_RETRIES) { attempt ->
-            sarvamHttp.newCall(request).execute().use {
-                if (it.code !in retryable) return@withContext read(it.code, it.body.string())
-            }
+            val reply = postJson(endpoint, apiKey, body)
+            if (reply.httpStatus !in retryable) return read(reply.orThrow())
             delay(retryDelayMillis shl attempt)
         }
-        sarvamHttp.newCall(request).execute().use { read(it.code, it.body.string()) }
+        return read(postJson(endpoint, apiKey, body).orThrow())
     }
 
     private fun requestBody(question: Question): JsonObject = buildJsonObject {
         put("model", "sarvam-prism")
         putJsonObject("state") {
             put("caller_wants", question.goal.request)
-            put("caller_prefers_language", question.goal.language)
+            put("caller_prefers_language", question.goal.language.englishName)
             putJsonArray("heard_before") { question.lines.dropLast(1).forEach { add(it) } }
             put("latest_line", question.lines.last())
             if (question.keys.isNotEmpty()) put("options_so_far", SpokenText.menuRows(question.lines))
@@ -78,8 +68,7 @@ class PrismJudge(
             putJsonObject("criteria") { options.forEach { (option, meaning) -> put(option, meaning) } }
         }
 
-    private fun read(httpStatus: Int, body: String): Verdict {
-        if (httpStatus !in 200..299) throw IOException(explainFailure(httpStatus, body))
+    private fun read(body: String): Verdict {
         val answers = parseObject(body)?.get("answers") as? JsonObject
         val kinds = answers.probabilities(KIND).mapNotNull { (id, chance) -> kindsById[id]?.let { it to chance } }.toMap()
         if (kinds.isEmpty()) throw IOException("Sarvam Prism sent a reply Proxy could not read.")

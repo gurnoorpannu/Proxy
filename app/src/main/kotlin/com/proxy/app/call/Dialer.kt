@@ -6,11 +6,14 @@ import android.content.Intent
 import android.net.Uri
 import android.telecom.TelecomManager
 import android.telephony.TelephonyManager
+import androidx.annotation.StringRes
+import com.proxy.app.R
 import com.proxy.core.DialNumber
 import com.proxy.core.EmergencyNumbers
 
 /** Places [number]. Returns a message for the user when it could not. */
-fun Context.placeCall(number: DialNumber): String? {
+@StringRes
+fun Context.placeCall(number: DialNumber): Int? {
     val uri = Uri.fromParts("tel", number.value, null)
     val telecom = getSystemService(TelecomManager::class.java)
     if (isEmergency(number)) return openSystemDialer(uri, telecom)
@@ -18,15 +21,15 @@ fun Context.placeCall(number: DialNumber): String? {
         telecom.placeCall(uri, null)
         null
     } catch (_: SecurityException) {
-        "Proxy needs the phone permission. Open Setup."
+        R.string.error_phone
     }
 }
 
-private fun Context.openSystemDialer(uri: Uri, telecom: TelecomManager): String? = try {
+private fun Context.openSystemDialer(uri: Uri, telecom: TelecomManager): Int? = try {
     startActivity(Intent(Intent.ACTION_DIAL, uri).setPackage(telecom.systemDialerPackage))
     null
 } catch (_: ActivityNotFoundException) {
-    "Proxy does not place emergency calls. Open your phone's own dialer."
+    R.string.error_emergency
 }
 
 fun Context.isEmergency(number: DialNumber): Boolean =

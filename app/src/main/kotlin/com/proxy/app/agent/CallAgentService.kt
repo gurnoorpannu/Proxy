@@ -9,24 +9,29 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.os.SystemClock
+import androidx.annotation.StringRes
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
-import com.proxy.app.BuildConfig
 import com.proxy.app.R
 import com.proxy.app.call.CallPhase
 import com.proxy.app.call.CallRepository
 import com.proxy.app.call.CallSnapshot
 import com.proxy.core.DtmfKey
+import com.proxy.core.Language
 import com.proxy.core.agent.CallAgent
 import com.proxy.core.agent.CallSession
+import com.proxy.core.agent.CallState
 import com.proxy.core.agent.Goal
 import com.proxy.core.agent.Phone
 import com.proxy.core.agent.PhoneStatus
+import com.proxy.sarvam.BulbulVoice
+import com.proxy.sarvam.CallPlanner
 import com.proxy.sarvam.LiveSaaras
 import com.proxy.sarvam.PrismJudge
 import com.proxy.sarvam.TranscriptLanguage
+import java.io.IOException
 import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -36,6 +41,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.filter
@@ -58,19 +64,45 @@ class CallAgentService : Service() {
             this, NOTIFICATION_ID, notification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_MANIFEST,
         )
         val request = intent?.getStringExtra(REQUEST)
-        val language = intent?.getStringExtra(LANGUAGE)
+        val language = Language.named(intent?.getStringExtra(LANGUAGE))
         if (request == null || language == null || _agent.value != null) return START_NOT_STICKY
 
-        val saaras = LiveSaaras(BuildConfig.SARVAM_API_KEY, TranscriptLanguage.ORIGINAL)
-        val prism = PrismJudge(BuildConfig.SARVAM_API_KEY)
+        val apiKey = ApiKeyStore(this).read()
+        val saaras = LiveSaaras(apiKey, TranscriptLanguage.ORIGINAL)
+        val prism = PrismJudge(apiKey)
+        val isPractice = intent.getBooleanExtra(IS_PRACTICE, false)
+        val alert = UserAlert(this, isPractice)
+        var pleaseWait: ByteArray? = null
         val agent = CallAgent(
             goal = Goal(request, language),
-            phone = TelecomPhone(intent.getLongExtra(ASKED_AT, 0)),
-            listen = { saaras.transcribe(microphone()) },
+            phone = TelecomPhone(
+                askedAtMillis = intent.getLongExtra(ASKED_AT, 0),
+                onPersonAnswered = {
+                    _isPersonWaiting.value = true
+                    alert.personAnswered(pleaseWait)
+                },
+                onNeedsUser = alert::needsUser,
+            ),
+            listen = { saaras.transcribe(if (isPractice) PracticeCall.listen() else microphone()) },
             judge = prism::judge,
             clock = SystemClock::elapsedRealtime,
         )
         _agent.value = agent
+        _sayFirst.value = intent.getStringExtra(SAY_FIRST).orEmpty()
+        scope.launch { pleaseWait = pleaseWaitLine(this@CallAgentService, BulbulVoice(apiKey), language) }
+        scope.launch {
+            if (_sayFirst.value.isEmpty()) _sayFirst.value = sentenceFor(request, apiKey)
+        }
+        scope.launch {
+            try {
+                agent.view.map { it.session.state }.distinctUntilChanged()
+                    .combine(_isPersonWaiting) { state, waiting -> state == CallState.NEEDS_USER || waiting }
+                    .distinctUntilChanged()
+                    .collect { needsAlert -> if (!needsAlert) alert.stop() }
+            } finally {
+                alert.stop()
+            }
+        }
         scope.launch {
             agent.run()
             stopSelf()
@@ -78,8 +110,15 @@ class CallAgentService : Service() {
         return START_NOT_STICKY
     }
 
+    private suspend fun sentenceFor(request: String, apiKey: String): String = try {
+        CallPlanner(apiKey).plan(request).sayFirst
+    } catch (_: IOException) {
+        "" // The call works without it.
+    }
+
     override fun onDestroy() {
         scope.cancel()
+        _isPersonWaiting.value = false
         _agent.value?.let { _lastCall.value = it.view.value.session }
         _agent.value = null
         super.onDestroy()
@@ -87,13 +126,13 @@ class CallAgentService : Service() {
 
     private fun notification() = NotificationCompat.Builder(this, CHANNEL)
         .setSmallIcon(R.drawable.ic_notification)
-        .setContentTitle("Proxy is on the call")
-        .setContentText("Call audio goes to Sarvam AI to turn it into text. It is not saved.")
+        .setContentTitle(getString(R.string.notification_agent))
+        .setContentText(getString(R.string.notification_agent_detail))
         .setOngoing(true)
         .build()
         .also {
             NotificationManagerCompat.from(this).createNotificationChannel(
-                NotificationChannel(CHANNEL, "Proxy on a call", NotificationManager.IMPORTANCE_LOW),
+                NotificationChannel(CHANNEL, getString(R.string.channel_agent), NotificationManager.IMPORTANCE_LOW),
             )
         }
 
@@ -103,30 +142,47 @@ class CallAgentService : Service() {
         private const val REQUEST = "request"
         private const val LANGUAGE = "language"
         private const val ASKED_AT = "asked_at"
+        private const val SAY_FIRST = "say_first"
+        private const val IS_PRACTICE = "is_practice"
 
         private val _agent = MutableStateFlow<CallAgent?>(null)
 
         /** The agent on the current call, if the user asked for one. */
         val agent: StateFlow<CallAgent?> = _agent.asStateFlow()
 
+        private val _isPersonWaiting = MutableStateFlow(false)
+
+        /** True from the moment a person answers until the user says they are there. */
+        val isPersonWaiting: StateFlow<Boolean> = _isPersonWaiting.asStateFlow()
+
+        private val _sayFirst = MutableStateFlow("")
+
+        /** What the user can say first on this call. Empty until it is ready. */
+        val sayFirst: StateFlow<String> = _sayFirst.asStateFlow()
+
         private val _lastCall = MutableStateFlow<CallSession?>(null)
 
         /** What happened on the last call, as text. Kept in memory until Proxy closes. */
         val lastCall: StateFlow<CallSession?> = _lastCall.asStateFlow()
 
+        fun userIsHere() {
+            _isPersonWaiting.value = false
+        }
+
         /** Call from a tap, before placing the call. Returns a message for the user when it cannot start. */
-        fun start(context: Context, goal: Goal): String? {
+        @StringRes
+        fun start(context: Context, goal: Goal, sayFirst: String, isPractice: Boolean = false): Int? {
             if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) !=
                 PackageManager.PERMISSION_GRANTED
             ) {
-                return "Allow the microphone in Setup first."
+                return R.string.error_microphone
             }
-            if (BuildConfig.SARVAM_API_KEY.isEmpty()) {
-                return "Add sarvam.api.key to local.properties and install the app again."
-            }
+            if (ApiKeyStore(context).read().isEmpty()) return R.string.error_key
             val intent = Intent(context, CallAgentService::class.java)
                 .putExtra(REQUEST, goal.request)
-                .putExtra(LANGUAGE, goal.language)
+                .putExtra(LANGUAGE, goal.language.englishName)
+                .putExtra(SAY_FIRST, sayFirst)
+                .putExtra(IS_PRACTICE, isPractice)
                 .putExtra(ASKED_AT, System.currentTimeMillis())
             ContextCompat.startForegroundService(context, intent)
             return null
@@ -142,7 +198,11 @@ class CallAgentService : Service() {
  * The one call the user asked Proxy to make, placed after [askedAtMillis].
  * Proxy leaves as soon as another call takes its place, so it never listens to a personal call.
  */
-private class TelecomPhone(private val askedAtMillis: Long) : Phone {
+private class TelecomPhone(
+    private val askedAtMillis: Long,
+    private val onPersonAnswered: () -> Unit,
+    private val onNeedsUser: () -> Unit,
+) : Phone {
     private var createdAtMillis: Long? = null
 
     override val status: Flow<PhoneStatus> = flow {
@@ -176,6 +236,10 @@ private class TelecomPhone(private val askedAtMillis: Long) : Phone {
     override fun press(key: DtmfKey) {
         myControls()?.press(key)
     }
+
+    override fun personAnswered() = onPersonAnswered()
+
+    override fun needsUser() = onNeedsUser()
 
     private fun myControls() = CallRepository.controls.takeIf { CallRepository.call.value?.let(::isMine) == true }
 

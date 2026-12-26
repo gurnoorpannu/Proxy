@@ -27,10 +27,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.proxy.app.R
+import com.proxy.app.agent.ApiKeyStore
 import com.proxy.app.agent.ProxyAccessibilityService
 
 private val permissions = buildList {
@@ -55,24 +58,22 @@ fun SetupScreen() {
     val askRole = rememberLauncherForActivityResult(StartActivityForResult()) {}
     val askPermissions = rememberLauncherForActivityResult(RequestMultiplePermissions()) {}
 
-    Text("Do these before you place a test call.", style = MaterialTheme.typography.titleMedium)
-    Step("1. Make Proxy the phone app", "It can then place calls and press keys.", isDialer) {
+    AppLanguage()
+    Text(stringResource(R.string.setup_intro), style = MaterialTheme.typography.titleMedium)
+    Step(stringResource(R.string.setup_dialer), stringResource(R.string.setup_dialer_detail), isDialer) {
         askRole.launch(roles.createRequestRoleIntent(RoleManager.ROLE_DIALER))
     }
-    Step("2. Allow microphone, phone and notifications", "Needed to hear the menu and show calls.", hasPermissions) {
+    Step(stringResource(R.string.setup_permissions), stringResource(R.string.setup_permissions_detail), hasPermissions) {
         askPermissions.launch(permissions.toTypedArray())
     }
-    Step(
-        "3. Turn on Proxy call listening",
-        "Open Accessibility, find Proxy and turn it on. Proxy does not read your screen.",
-        accessibilityOn,
-    ) {
+    Step(stringResource(R.string.setup_listening), stringResource(R.string.setup_listening_detail), accessibilityOn) {
         context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
     }
     if (!accessibilityOn) {
-        Text("Switch greyed out? Open app info, tap the three dots, then Allow restricted settings.")
-        TextButton(onClick = { context.startActivity(context.appInfoIntent()) }) { Text("Open app info") }
+        Text(stringResource(R.string.setup_greyed_out))
+        TextButton(onClick = { context.startActivity(context.appInfoIntent()) }) { Text(stringResource(R.string.setup_app_info)) }
     }
+    ApiKeyStep()
 }
 
 @Composable
@@ -82,13 +83,18 @@ private fun Step(title: String, detail: String, done: Boolean, onClick: () -> Un
             Text(title, style = MaterialTheme.typography.titleMedium)
             Text(detail)
             if (done) {
-                Text("Done", color = MaterialTheme.colorScheme.primary)
+                Text(stringResource(R.string.setup_done), color = MaterialTheme.colorScheme.primary)
             } else {
-                Button(onClick = onClick) { Text("Set up") }
+                Button(onClick = onClick) { Text(stringResource(R.string.setup_do)) }
             }
         }
     }
 }
+
+/** Whether a call can go ahead. Accessibility is left out, because Android connects it a moment after the app opens. */
+fun isSetUp(context: Context): Boolean = permissions.all(context::isGranted) &&
+    context.getSystemService(RoleManager::class.java).isRoleHeld(RoleManager.ROLE_DIALER) &&
+    ApiKeyStore(context).read().isNotEmpty()
 
 private fun Context.isGranted(permission: String): Boolean =
     ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED

@@ -1,6 +1,7 @@
 package com.proxy.core.agent
 
 import com.proxy.core.DtmfKey
+import com.proxy.core.Language
 import java.io.IOException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
@@ -53,6 +54,7 @@ class CallAgentTest {
         advanceTimeBy(60_000)
         assertEquals(CallState.HUMAN, agent.view.value.session.state)
         assertFalse("the microphone is released once a person answers", isListening)
+        assertEquals(listOf("person"), phone.alerts)
         phone.status.value = PhoneStatus.ENDED
         advanceTimeBy(100)
         assertTrue(run.isCompleted)
@@ -104,6 +106,7 @@ class CallAgentTest {
         agent.takeOver()
         advanceTimeBy(1)
         assertFalse(isListening)
+        assertEquals("the user is already there", emptyList<String>(), phone.alerts)
         run.cancel()
     }
 
@@ -135,7 +138,7 @@ class CallAgentTest {
         val run = launch { agent.run() }
         advanceTimeBy(10_000)
         assertEquals(listOf(DtmfKey.TWO), phone.pressed)
-        assertNull(agent.view.value.session.needsUserReason)
+        assertNull(agent.view.value.session.needsUser)
         run.cancel()
     }
 
@@ -144,12 +147,13 @@ class CallAgentTest {
         val agent = agent { throw IOException("Lost the connection to Sarvam.") }
         val run = launch { agent.run() }
         advanceTimeBy(20_000)
-        assertEquals("Lost the connection to Sarvam.", agent.view.value.session.needsUserReason)
+        assertEquals(Reason.Trouble("Lost the connection to Sarvam."), agent.view.value.session.needsUser)
+        assertEquals(listOf("needs user"), phone.alerts)
         run.cancel()
     }
 
     private fun TestScope.agent(speech: suspend FlowCollector<SpeechEvent>.() -> Unit) = CallAgent(
-        goal = Goal("block my card", "English"),
+        goal = Goal("block my card", Language.ENGLISH),
         phone = phone,
         listen = {
             flow {
@@ -181,6 +185,7 @@ class CallAgentTest {
     private class FakePhone : Phone {
         override val status = MutableStateFlow(PhoneStatus.CONNECTED)
         val pressed = mutableListOf<DtmfKey>()
+        val alerts = mutableListOf<String>()
         var isPrepared = false
 
         override fun prepareToListen() {
@@ -189,6 +194,14 @@ class CallAgentTest {
 
         override fun press(key: DtmfKey) {
             pressed += key
+        }
+
+        override fun personAnswered() {
+            alerts += "person"
+        }
+
+        override fun needsUser() {
+            alerts += "needs user"
         }
     }
 }

@@ -1,6 +1,7 @@
 package com.proxy.sarvam
 
 import com.proxy.core.DtmfKey
+import com.proxy.core.Language
 import com.proxy.core.agent.Goal
 import com.proxy.core.agent.KeyOption
 import com.proxy.core.agent.LineKind
@@ -22,7 +23,7 @@ class PrismJudgeTest {
     private val server = MockWebServer()
     private lateinit var judge: PrismJudge
     private val question = Question(
-        7, Goal("block my card", "Hindi"), listOf("For balance press 1.", "To block a card press 2."),
+        7, Goal("block my card", Language.HINDI), listOf("For balance press 1.", "To block a card press 2."),
         setOf(DtmfKey.ONE, DtmfKey.TWO),
     )
     private val answer = """{"model":"sarvam-prism","answers":{

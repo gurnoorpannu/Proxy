@@ -18,6 +18,7 @@ data class CallSnapshot(
     val isMuted: Boolean,
     val isSpeakerOn: Boolean,
     val sims: List<SimChoice>,
+    val isPractice: Boolean = false,
 )
 
 interface CallControls {

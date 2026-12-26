@@ -16,12 +16,12 @@ class CallNotifications(private val context: Context) {
 
     init {
         manager.createNotificationChannel(
-            NotificationChannel(INCOMING, "Incoming calls", NotificationManager.IMPORTANCE_HIGH).apply {
+            NotificationChannel(INCOMING, context.getString(R.string.channel_incoming), NotificationManager.IMPORTANCE_HIGH).apply {
                 setSound(null, null) // Telecom already plays the ringtone.
             },
         )
         manager.createNotificationChannel(
-            NotificationChannel(ONGOING, "Ongoing call", NotificationManager.IMPORTANCE_LOW),
+            NotificationChannel(ONGOING, context.getString(R.string.channel_ongoing), NotificationManager.IMPORTANCE_LOW),
         )
     }
 
@@ -40,7 +40,7 @@ class CallNotifications(private val context: Context) {
             ID,
             NotificationCompat.Builder(context, if (incoming) INCOMING else ONGOING)
                 .setSmallIcon(R.drawable.ic_notification)
-                .setContentTitle(if (incoming) "Incoming call" else "Call in progress")
+                .setContentTitle(context.getString(if (incoming) R.string.phase_incoming else R.string.notification_ongoing))
                 .setContentText(call.number)
                 .setCategory(NotificationCompat.CATEGORY_CALL)
                 .setPriority(if (incoming) NotificationCompat.PRIORITY_MAX else NotificationCompat.PRIORITY_LOW)

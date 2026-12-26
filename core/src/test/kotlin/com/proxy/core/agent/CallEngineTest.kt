@@ -1,6 +1,7 @@
 package com.proxy.core.agent
 
 import com.proxy.core.DtmfKey
+import com.proxy.core.Language
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -59,7 +60,7 @@ class CallEngineTest {
         call.hear("Welcome to customer care, please listen carefully.", Verdict(kinds(LineKind.MENU)))
         call.pass(3_000)
         assertEquals(CallState.MENU, call.state)
-        assertNull(call.session.needsUserReason)
+        assertNull(call.session.needsUser)
     }
 
     @Test
@@ -146,7 +147,7 @@ class CallEngineTest {
         call.pass(3_000)
         call.send { CallEvent.UserPressed(DtmfKey.TWO, it) }
         assertEquals(CallState.MENU, call.state)
-        assertNull(call.session.needsUserReason)
+        assertNull(call.session.needsUser)
         call.hear("To block your card, press 3.", menu(DtmfKey.THREE, 0.9))
         call.pass(3_000)
         assertEquals(listOf(DtmfKey.THREE), call.pressed)
@@ -184,12 +185,23 @@ class CallEngineTest {
         assertEquals(listOf(CallAction.StartListening, CallAction.StopListening), call.actions)
     }
 
+    @Test
+    fun `counts only the time Proxy listened for the user`() {
+        call.pass(60_000)
+        call.send { CallEvent.UserTookOver(it) }
+        call.pass(30_000)
+        call.send { CallEvent.UserHandedBack(it) }
+        call.pass(10_000)
+        call.send { CallEvent.Ended(it) }
+        assertEquals(70_000, call.session.proxyMillis)
+    }
+
     /** Plays a call against the engine, with the test standing in for Prism. */
     private class Call {
         private val engine = CallEngine()
         private var now = 0L
         val actions = mutableListOf<CallAction>()
-        var session = CallSession(Goal("block my card", "Hindi"))
+        var session = CallSession(Goal("block my card", Language.HINDI))
             private set
         val state get() = session.state
         val pressed get() = actions.filterIsInstance<CallAction.Press>().map { it.key }
