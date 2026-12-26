@@ -28,10 +28,7 @@ class ProxyInCallService : InCallService(), CallControls {
         get() = calls.minByOrNull { phaseOf(it).ordinal }
 
     private val callback = object : Call.Callback() {
-        override fun onStateChanged(call: Call, state: Int) {
-            CallRepository.events.trySend("Call ${phaseOf(call)}")
-            publish()
-        }
+        override fun onStateChanged(call: Call, state: Int) = publish()
 
         override fun onDetailsChanged(call: Call, details: Call.Details) = publish()
     }
@@ -47,17 +44,7 @@ class ProxyInCallService : InCallService(), CallControls {
         publish()
     }
 
-    override fun onCallAudioStateChanged(audioState: CallAudioState) {
-        val before = CallRepository.call.value
-        publish()
-        val after = CallRepository.call.value ?: return
-        if (before?.isMuted != after.isMuted) {
-            CallRepository.events.trySend(if (after.isMuted) "Muted" else "Unmuted")
-        }
-        if (before?.isSpeakerOn != after.isSpeakerOn) {
-            CallRepository.events.trySend(if (after.isSpeakerOn) "Loudspeaker on" else "Loudspeaker off")
-        }
-    }
+    override fun onCallAudioStateChanged(audioState: CallAudioState) = publish()
 
     override fun onDestroy() {
         scope.cancel()
@@ -86,7 +73,6 @@ class ProxyInCallService : InCallService(), CallControls {
         val call = current ?: return
         scope.launch {
             toneLock.withLock {
-                CallRepository.events.trySend("Key ${key.char}")
                 call.playDtmfTone(key.char)
                 delay(TONE_MILLIS)
                 call.stopDtmfTone()
@@ -106,6 +92,7 @@ class ProxyInCallService : InCallService(), CallControls {
         return CallSnapshot(
             number = call.details.handle?.schemeSpecificPart ?: "Unknown number",
             phase = phase,
+            createdAtMillis = call.details.creationTimeMillis,
             connectedAtMillis = call.details.connectTimeMillis.takeIf { it > 0 },
             isMuted = callAudioState?.isMuted == true,
             isSpeakerOn = callAudioState?.route == CallAudioState.ROUTE_SPEAKER,

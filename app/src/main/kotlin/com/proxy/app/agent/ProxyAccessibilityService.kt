@@ -1,4 +1,4 @@
-package com.proxy.app.capture
+package com.proxy.app.agent
 
 import android.accessibilityservice.AccessibilityService
 import android.content.Intent

@@ -31,7 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.proxy.app.capture.ProxyAccessibilityService
+import com.proxy.app.agent.ProxyAccessibilityService
 
 private val permissions = buildList {
     add(Manifest.permission.RECORD_AUDIO)
@@ -59,7 +59,7 @@ fun SetupScreen() {
     Step("1. Make Proxy the phone app", "It can then place calls and press keys.", isDialer) {
         askRole.launch(roles.createRequestRoleIntent(RoleManager.ROLE_DIALER))
     }
-    Step("2. Allow microphone, phone and notifications", "Needed to record and show calls.", hasPermissions) {
+    Step("2. Allow microphone, phone and notifications", "Needed to hear the menu and show calls.", hasPermissions) {
         askPermissions.launch(permissions.toTypedArray())
     }
     Step(
@@ -73,7 +73,6 @@ fun SetupScreen() {
         Text("Switch greyed out? Open app info, tap the three dots, then Allow restricted settings.")
         TextButton(onClick = { context.startActivity(context.appInfoIntent()) }) { Text("Open app info") }
     }
-    CapturePanel(startLabel = "Check the microphone without a call")
 }
 
 @Composable

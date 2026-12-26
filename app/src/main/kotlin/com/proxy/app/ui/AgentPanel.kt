@@ -1,0 +1,53 @@
+package com.proxy.app.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.proxy.core.agent.CallAgent
+import com.proxy.core.agent.CallState
+
+@Composable
+fun AgentPanel(agent: CallAgent, isMuted: Boolean) {
+    val view by agent.view.collectAsStateWithLifecycle()
+    val session = view.session
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(title(session.state), style = MaterialTheme.typography.headlineSmall)
+            session.needsUserReason?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            if (session.state in listening) {
+                if (isMuted) Text("Unmute the call so Proxy can hear it.", color = MaterialTheme.colorScheme.error)
+                Button(onClick = agent::takeOver, modifier = Modifier.fillMaxWidth().height(64.dp)) {
+                    Text("Take over", style = MaterialTheme.typography.titleLarge)
+                }
+            }
+            if (view.partial.isNotEmpty()) Text(view.partial, color = MaterialTheme.colorScheme.secondary)
+            session.log.takeLast(SHOWN_LINES).asReversed().forEach {
+                Text(it.text, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+    }
+}
+
+private val listening = setOf(CallState.MENU, CallState.HOLD, CallState.NEEDS_USER)
+
+private const val SHOWN_LINES = 6
+
+private fun title(state: CallState): String = when (state) {
+    CallState.IDLE, CallState.DIALING -> "Calling"
+    CallState.MENU -> "Listening to the menu"
+    CallState.HOLD -> "Waiting on hold"
+    CallState.HUMAN -> "Your turn to talk"
+    CallState.NEEDS_USER -> "Proxy needs you"
+    CallState.ENDED -> "Call ended"
+}

@@ -30,7 +30,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.proxy.app.ui.CapturePanel
+import com.proxy.app.agent.CallAgentService
+import com.proxy.app.ui.AgentPanel
 import com.proxy.app.ui.KeyPad
 import com.proxy.app.ui.ProxyTheme
 import com.proxy.core.clock
@@ -114,8 +115,9 @@ private fun LiveCall(call: CallSnapshot, controls: CallControls) {
             label = { Text("Mute me") },
         )
     }
-    CapturePanel(startLabel = "Record this call")
-    KeyPad(onKey = controls::press, enabled = call.phase == CallPhase.ACTIVE)
+    val agent by CallAgentService.agent.collectAsStateWithLifecycle()
+    agent?.let { AgentPanel(it, call.isMuted) }
+    KeyPad(onKey = { key -> agent?.press(key) ?: controls.press(key) }, enabled = call.phase == CallPhase.ACTIVE)
     EndButton("End call", controls, Modifier.fillMaxWidth())
 }
 

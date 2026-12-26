@@ -68,7 +68,7 @@
         </service>
 
         <service
-            android:name=".capture.ProxyAccessibilityService"
+            android:name=".agent.ProxyAccessibilityService"
             android:exported="true"
             android:label="@string/accessibility_label"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
@@ -81,7 +81,7 @@
         </service>
 
         <service
-            android:name=".capture.CaptureService"
+            android:name=".agent.CallAgentService"
             android:exported="false"
             android:foregroundServiceType="microphone" />
     </application>

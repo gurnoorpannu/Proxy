@@ -23,10 +23,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.proxy.app.ui.DialScreen
 import com.proxy.app.ui.ProxyTheme
-import com.proxy.app.ui.RecordingsScreen
 import com.proxy.app.ui.SetupScreen
 
-private enum class Page(val title: String) { SETUP("Setup"), DIAL("Dial"), RECORDINGS("Recordings") }
+private enum class Page(val title: String) { SETUP("Setup"), DIAL("Dial") }
 
 class MainActivity : ComponentActivity() {
     private var number by mutableStateOf("")
@@ -39,7 +38,7 @@ class MainActivity : ComponentActivity() {
             showNumberFrom(intent)
         } else {
             number = savedInstanceState.getString(NUMBER, "")
-            page = Page.entries[savedInstanceState.getInt(PAGE)]
+            page = Page.entries.getOrElse(savedInstanceState.getInt(PAGE)) { Page.SETUP }
         }
         setContent {
             ProxyTheme {
@@ -65,7 +64,6 @@ class MainActivity : ComponentActivity() {
                         when (page) {
                             Page.SETUP -> SetupScreen()
                             Page.DIAL -> DialScreen(number, onNumberChange = { number = it })
-                            Page.RECORDINGS -> RecordingsScreen()
                         }
                     }
                 }

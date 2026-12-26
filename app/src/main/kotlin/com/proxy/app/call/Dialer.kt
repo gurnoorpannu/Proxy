@@ -29,7 +29,7 @@ private fun Context.openSystemDialer(uri: Uri, telecom: TelecomManager): String?
     "Proxy does not place emergency calls. Open your phone's own dialer."
 }
 
-private fun Context.isEmergency(number: DialNumber): Boolean =
+fun Context.isEmergency(number: DialNumber): Boolean =
     EmergencyNumbers.contains(number) || try {
         getSystemService(TelephonyManager::class.java).isEmergencyNumber(number.value)
     } catch (_: IllegalStateException) {
