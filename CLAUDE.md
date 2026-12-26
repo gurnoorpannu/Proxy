@@ -1,0 +1,47 @@
+# Kataar
+
+Android app that calls a helpline from the user's own phone, presses through the menu, waits on hold, and alerts the user when a real person answers. The user does the talking. Built for the Sarvam AI Year-End Hackathon, "Stop Procrastinating" track. Submissions close 12 AM IST, 30 December 2026.
+
+## Status
+
+Milestone 0 is built and waiting for the phone test. **Do not start Milestone 1** until the user confirms that a call recording has clear speech and that a key press moved a menu.
+
+Nothing has been confirmed on a real phone yet.
+
+## Milestones
+
+- **0, feasibility:** dialer role, call screens, loudspeaker, tone keys, call capture, WAV, Saaras clip button. Then stop.
+- **1, core loop:** state machine IDLE, DIALING, MENU, HOLD, HUMAN, NEEDS_USER, ENDED. Live Saaras, Prism decisions, loop detection.
+- **2, full experience:** voice request, live call screen, human alert, Bulbul line, summary, Hindi/English/Punjabi.
+- **3, proof:** replay mode, evaluation of 15+ scripted examples, README, release APK, demo script.
+
+If time runs short, cut Milestone 2 features before reliability.
+
+## Rules
+
+- Kotlin, Compose, coroutines and Flow. No backend. Decision logic goes in `:core`, which has no Android imports.
+- Never commit the API key. Debug builds read `sarvam.api.key` from `local.properties`. Release builds take it from Settings and store it encrypted.
+- Never enter or speak an OTP, PIN, CVV, password or card number. Hand over to the user.
+- Milestone 0 is the only build that may save call audio. After it, audio stays in memory.
+- Tell the user that call audio goes to Sarvam.
+- Never invent a helpline number. Link any listed number to the company's official page.
+- Never place a call without a tap. Emergency numbers go to the system dialer.
+- Never claim something works on a phone until the user has tested it and said so.
+- Automated tests use mocks. The user has 1,000 Sarvam credits, so ask before spending many.
+- Read the current Sarvam docs before writing each integration.
+- Check the licence before reusing any call recorder's code.
+- Small commits with clear messages. No AI co-author or attribution lines.
+
+## Build
+
+```bash
+export JAVA_HOME=/opt/homebrew/opt/openjdk@17
+./gradlew check :app:assembleDebug
+```
+
+## Facts worth keeping
+
+- AOSP `AudioPolicyService::updateUidStates_l` silences capture during a call unless the app has an enabled accessibility service, is top or in a foreground service, and records with `VOICE_RECOGNITION`. Read in `main` and Android 14 to 16. Phone makers can change it.
+- Silenced capture returns exact zeros, so all-zero audio means the system blocked it.
+- Android does not let a microphone foreground service start from the background. Start capture from a tap.
+- Saaras REST: multipart `file`, `model=saaras:v4`, `language_code=unknown` for auto-detect, 30 s at most, 0.49 rupees a minute. A bad key returns 403.
