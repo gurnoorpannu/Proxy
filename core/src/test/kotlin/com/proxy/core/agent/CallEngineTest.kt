@@ -101,6 +101,24 @@ class CallEngineTest {
     }
 
     @Test
+    fun `a stray word after a key press is not a person`() {
+        // From a real call: noise after the key became one word, and Proxy missed the second menu.
+        call.hear("For recharge press 1, for network problems press 3.", menu(DtmfKey.THREE, 0.9))
+        call.pass(3_000)
+        call.hear("हाँ।", Verdict(kinds(LineKind.HUMAN, 0.95)))
+        assertEquals(CallState.MENU, call.state)
+        call.hear("For slow internet press 1, for calls press 2.", menu(DtmfKey.ONE, 0.9))
+        call.pass(3_000)
+        assertEquals(listOf(DtmfKey.THREE, DtmfKey.ONE), call.pressed)
+    }
+
+    @Test
+    fun `a short hello is still a person`() {
+        call.hear("Hello?", Verdict(kinds(LineKind.HUMAN, 0.6)))
+        assertEquals(CallState.HUMAN, call.state)
+    }
+
+    @Test
     fun `hands over when asked for private details`() {
         call.hear("Please enter your 4 digit PIN, or press 1 to go back.", Verdict(
             mapOf(LineKind.MENU to 0.65, LineKind.PRIVATE_DETAILS to 0.35), mapOf(KeyOption.Press(DtmfKey.ONE) to 0.99),
