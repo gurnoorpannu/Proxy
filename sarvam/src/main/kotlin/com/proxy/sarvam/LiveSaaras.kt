@@ -1,5 +1,6 @@
 package com.proxy.sarvam
 
+import com.proxy.core.agent.SpeechEvent
 import java.io.IOException
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.channels.trySendBlocking
@@ -14,15 +15,6 @@ import okhttp3.Response
 import okhttp3.WebSocket
 import okhttp3.WebSocketListener
 import okio.ByteString.Companion.toByteString
-
-sealed interface SpeechEvent {
-    data object Started : SpeechEvent
-    data object Ended : SpeechEvent
-
-    /** Words so far, in the language spoken. */
-    data class Partial(val text: String) : SpeechEvent
-    data class Final(val text: String) : SpeechEvent
-}
 
 enum class TranscriptLanguage(internal val mode: String) { ORIGINAL("transcribe"), ENGLISH("translate") }
 

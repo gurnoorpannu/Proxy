@@ -1,5 +1,6 @@
 package com.proxy.sarvam
 
+import com.proxy.core.agent.SpeechEvent
 import java.io.IOException
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
