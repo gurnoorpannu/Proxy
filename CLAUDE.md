@@ -6,7 +6,15 @@ Android app that calls a helpline from the user's own phone, presses through the
 
 Milestone 0 is built and waiting for the phone test. **Do not start Milestone 1** until the user confirms that a call recording has clear speech and that a key press moved a menu.
 
-Nothing has been confirmed on a real phone yet. Test steps: `docs/milestone-0-phone-test.md`.
+Test steps: `docs/milestone-0-phone-test.md`.
+
+Real phone results, Samsung Galaxy S24 (SM-S921E), Android 17, 26 December 2026:
+
+- Confirmed by the user: speech recorded during a call on loudspeaker is clear.
+- Measured: muting the call turned the recording into exact zeros. Proxy must listen unmuted.
+- Still open: whether a key press moved the menu, and capture with the screen locked.
+
+The realme 10 Pro 5G (RMX3660, Android 15) has the app installed but has not been tested.
 
 Checked on the Android 17 emulator only: dialer role, outgoing and incoming calls, 112 going to the system dialer, capture during a call, WAV and report, and one Saaras clip.
 
