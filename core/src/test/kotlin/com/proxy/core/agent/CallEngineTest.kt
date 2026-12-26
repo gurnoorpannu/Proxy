@@ -1,0 +1,194 @@
+package com.proxy.core.agent
+
+import com.proxy.core.DtmfKey
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class CallEngineTest {
+    private val call = Call()
+
+    @Test
+    fun `presses the chosen key only after the whole menu has played`() {
+        call.hear("For balance, press 1.", menu(DtmfKey.ONE, 0.75))
+        call.pass(1_000)
+        call.hear("To block your card, press 2.", menu(DtmfKey.TWO, 0.95))
+        assertEquals(emptyList<DtmfKey>(), call.pressed)
+        call.pass(3_000)
+        assertEquals(listOf(DtmfKey.TWO), call.pressed)
+        assertEquals(CallState.MENU, call.state)
+    }
+
+    @Test
+    fun `does not press while someone is still speaking`() {
+        call.hear("For balance, press 1.", menu(DtmfKey.ONE, 0.95))
+        call.send { CallEvent.SpeechStarted(it) }
+        call.pass(5_000)
+        assertEquals(emptyList<DtmfKey>(), call.pressed)
+    }
+
+    @Test
+    fun `presses at once when the menu starts over`() {
+        call.hear("To check your balance, press 1.", menu(DtmfKey.TWO, 0.4))
+        call.hear("To block your card, press 2.", menu(DtmfKey.TWO, 0.95))
+        call.hear("To check your balance, press 1.", menu(DtmfKey.TWO, 0.95))
+        assertEquals(listOf(DtmfKey.TWO), call.pressed)
+    }
+
+    @Test
+    fun `asks the user below the threshold`() {
+        call.hear("For loans press 1, for cards press 2.", menu(DtmfKey.TWO, 0.69))
+        call.pass(3_000)
+        assertEquals(emptyList<DtmfKey>(), call.pressed)
+        assertEquals(CallState.NEEDS_USER, call.state)
+    }
+
+    @Test
+    fun `asks the user when no option fits`() {
+        call.hear("For loans press 1, for deposits press 2.", Verdict(kinds(LineKind.MENU), mapOf(KeyOption.NoneFit to 0.9)))
+        call.pass(3_000)
+        assertEquals(CallState.NEEDS_USER, call.state)
+    }
+
+    @Test
+    fun `an introduction without keys is not a problem`() {
+        call.hear("Welcome to customer care, please listen carefully.", Verdict(kinds(LineKind.MENU)))
+        call.pass(3_000)
+        assertEquals(CallState.MENU, call.state)
+        assertNull(call.session.needsUserReason)
+    }
+
+    @Test
+    fun `when the same menu returns it leaves out the key it already tried`() {
+        val menuText = "For balance press 1, to block your card press 2."
+        call.hear(menuText, menu(DtmfKey.TWO, 0.9))
+        call.pass(3_000)
+        call.hear(menuText, menu(DtmfKey.ONE, 0.9))
+        assertEquals(setOf(DtmfKey.ONE), call.asked.last().keys)
+        call.pass(3_000)
+        assertEquals(listOf(DtmfKey.TWO, DtmfKey.ONE), call.pressed)
+        call.hear(menuText, Verdict(kinds(LineKind.MENU)))
+        call.pass(3_000)
+        assertEquals(CallState.NEEDS_USER, call.state)
+    }
+
+    @Test
+    fun `alerts for a person who greets the caller while on hold`() {
+        call.hear("All agents are busy, please stay on the line.", Verdict(kinds(LineKind.HOLD)))
+        assertEquals(CallState.HOLD, call.state)
+        call.hear("Hello, my name is Rahul, how may I help you?", Verdict(kinds(LineKind.HUMAN, 0.6)))
+        assertEquals(CallState.HUMAN, call.state)
+        assertTrue(CallAction.AlertHuman in call.actions)
+        assertTrue(CallAction.StopListening in call.actions)
+    }
+
+    @Test
+    fun `an unsure human answer without a greeting is not enough`() {
+        call.hear("Did you know about our new savings plan", Verdict(kinds(LineKind.HUMAN, 0.6)))
+        assertFalse(CallAction.AlertHuman in call.actions)
+    }
+
+    @Test
+    fun `a repeated line is a recording even if Prism calls it a person`() {
+        val line = "Hello, thank you for calling, how may we help you today?"
+        call.hear(line, Verdict(kinds(LineKind.HOLD)))
+        call.hear(line, Verdict(kinds(LineKind.HUMAN, 0.95)))
+        assertFalse(CallAction.AlertHuman in call.actions)
+    }
+
+    @Test
+    fun `hands over when asked for private details`() {
+        call.hear("Please enter your 4 digit PIN, or press 1 to go back.", Verdict(
+            mapOf(LineKind.MENU to 0.65, LineKind.PRIVATE_DETAILS to 0.35), mapOf(KeyOption.Press(DtmfKey.ONE) to 0.99),
+        ))
+        call.pass(5_000)
+        assertEquals(CallState.NEEDS_USER, call.state)
+        assertEquals(emptyList<DtmfKey>(), call.pressed)
+    }
+
+    @Test
+    fun `carries on after the user presses a key`() {
+        call.hear("For loans press 1, for cards press 2.", menu(DtmfKey.TWO, 0.5))
+        call.pass(3_000)
+        call.send { CallEvent.UserPressed(DtmfKey.TWO, it) }
+        assertEquals(CallState.MENU, call.state)
+        assertNull(call.session.needsUserReason)
+        call.hear("To block your card, press 3.", menu(DtmfKey.THREE, 0.9))
+        call.pass(3_000)
+        assertEquals(listOf(DtmfKey.THREE), call.pressed)
+    }
+
+    @Test
+    fun `still notices a person while waiting for the user`() {
+        call.send { CallEvent.Trouble("No internet", it) }
+        call.hear("Hello, how can I help you?", Verdict(kinds(LineKind.HUMAN, 0.9)))
+        assertEquals(CallState.HUMAN, call.state)
+    }
+
+    @Test
+    fun `ignores an answer about an earlier line`() {
+        call.hear("For balance press 1.", verdict = null)
+        val stale = call.asked.last().id
+        call.hear("To block your card press 2.", verdict = null)
+        call.send { CallEvent.Judged(stale, menu(DtmfKey.ONE, 0.99), it) }
+        call.pass(5_000)
+        assertEquals(emptyList<DtmfKey>(), call.pressed)
+    }
+
+    @Test
+    fun `long silence after a key means waiting`() {
+        call.pass(21_000)
+        assertEquals(CallState.HOLD, call.state)
+    }
+
+    @Test
+    fun `does nothing more once the user takes over`() {
+        call.send { CallEvent.UserTookOver(it) }
+        assertTrue(CallAction.StopListening in call.actions)
+        call.hear("For balance press 1.", menu(DtmfKey.ONE, 0.99))
+        call.pass(5_000)
+        assertEquals(emptyList<CallAction>(), call.actions - CallAction.StopListening)
+    }
+
+    /** Plays a call against the engine, with the test standing in for Prism. */
+    private class Call {
+        private val engine = CallEngine()
+        private var now = 0L
+        val actions = mutableListOf<CallAction>()
+        var session = CallSession(Goal("block my card", "Hindi"))
+            private set
+        val state get() = session.state
+        val pressed get() = actions.filterIsInstance<CallAction.Press>().map { it.key }
+        val asked get() = actions.filterIsInstance<CallAction.Ask>().map { it.question }
+
+        init {
+            send { CallEvent.Dialing(it) }
+            send { CallEvent.Connected(it) }
+        }
+
+        fun send(event: (Long) -> CallEvent) {
+            val step = engine.reduce(session, event(now))
+            session = step.session
+            actions += step.actions
+        }
+
+        fun hear(text: String, verdict: Verdict?) {
+            val before = asked.size
+            send { CallEvent.Heard(text, it) }
+            if (verdict != null && asked.size > before) send { CallEvent.Judged(asked.last().id, verdict, it) }
+        }
+
+        fun pass(millis: Long) = repeat((millis / 250).toInt()) {
+            now += 250
+            send { CallEvent.Tick(it) }
+        }
+    }
+
+    private fun kinds(kind: LineKind, chance: Double = 0.95) =
+        mapOf(kind to chance) + (LineKind.entries - kind).associateWith { (1 - chance) / 4 }
+
+    private fun menu(key: DtmfKey, chance: Double) =
+        Verdict(kinds(LineKind.MENU), mapOf(KeyOption.Press(key) to chance, KeyOption.Wait to 1 - chance))
+}
