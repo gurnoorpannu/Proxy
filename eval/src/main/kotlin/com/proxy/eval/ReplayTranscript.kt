@@ -45,7 +45,7 @@ private suspend fun replay(prism: PrismJudge, lines: List<String>, goal: Goal): 
                 is CallAction.Press -> appendLine("  >>> KEY ${action.key.char}")
                 is CallAction.AskUser -> appendLine("  >>> ASKS USER: ${action.reason}")
                 CallAction.AlertHuman -> appendLine("  >>> PERSON")
-                CallAction.StopListening -> Unit
+                CallAction.StartListening, CallAction.StopListening -> Unit
             }
         }
     }

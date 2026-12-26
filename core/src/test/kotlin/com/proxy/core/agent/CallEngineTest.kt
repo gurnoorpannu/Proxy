@@ -169,7 +169,7 @@ class CallEngineTest {
         assertTrue(CallAction.StopListening in call.actions)
         call.hear("For balance press 1.", menu(DtmfKey.ONE, 0.99))
         call.pass(5_000)
-        assertEquals(emptyList<CallAction>(), call.actions - CallAction.StopListening)
+        assertEquals(listOf(CallAction.StartListening, CallAction.StopListening), call.actions)
     }
 
     /** Plays a call against the engine, with the test standing in for Prism. */

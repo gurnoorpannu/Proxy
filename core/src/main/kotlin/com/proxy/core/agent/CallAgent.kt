@@ -20,7 +20,7 @@ enum class PhoneStatus { DIALING, CONNECTED, ENDED }
 interface Phone {
     val status: Flow<PhoneStatus>
 
-    /** Called once the call connects, before listening starts. */
+    /** Called each time before listening starts. */
     fun prepareToListen()
 
     fun press(key: DtmfKey)
@@ -50,6 +50,10 @@ class CallAgent(
         inbox.trySend(CallEvent.UserTookOver(clock()))
     }
 
+    fun handBack() {
+        inbox.trySend(CallEvent.UserHandedBack(clock()))
+    }
+
     /** Returns when the call has ended. */
     suspend fun run() = coroutineScope {
         launch { phone.status.collect { inbox.send(it.toEvent()) } }
@@ -64,10 +68,6 @@ class CallAgent(
         for (event in inbox) {
             val step = engine.reduce(_view.value.session, event)
             _view.update { it.copy(session = step.session) }
-            if (event is CallEvent.Connected && listening == null) {
-                phone.prepareToListen()
-                listening = launch { keepListening() }
-            }
             step.actions.forEach { action ->
                 when (action) {
                     is CallAction.Ask -> {
@@ -75,6 +75,11 @@ class CallAgent(
                         judging = launch { inbox.send(answer(action.question)) }
                     }
                     is CallAction.Press -> phone.press(action.key)
+                    CallAction.StartListening -> {
+                        phone.prepareToListen()
+                        listening?.cancel()
+                        listening = launch { keepListening() }
+                    }
                     CallAction.StopListening -> {
                         listening?.cancel()
                         judging?.cancel()

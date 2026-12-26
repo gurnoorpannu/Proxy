@@ -29,12 +29,22 @@ class CallEngine(private val config: EngineConfig = EngineConfig()) {
         val at = event.atMillis
         return when (event) {
             is CallEvent.Dialing -> Step(session.copy(state = CallState.DIALING))
-            is CallEvent.Connected -> Step(session.copy(state = CallState.MENU, lastSpeechAtMillis = at).log(at, "Connected"))
+            is CallEvent.Connected -> Step(
+                session.copy(state = CallState.MENU, lastSpeechAtMillis = at).log(at, "Connected"),
+                listOf(CallAction.StartListening),
+            )
+            is CallEvent.UserHandedBack -> if (session.state == CallState.HUMAN) handedBack(session, at) else Step(session)
             is CallEvent.Ended ->
                 Step(session.copy(state = CallState.ENDED).log(at, "Call ended"), listOf(CallAction.StopListening))
             else -> if (session.isListening) listen(session, event) else Step(session)
         }
     }
+
+    private fun handedBack(session: CallSession, at: Long): Step = Step(
+        session.copy(state = CallState.MENU, lines = emptyList(), verdict = null, lastSpeechAtMillis = at)
+            .log(at, "You handed the call back"),
+        listOf(CallAction.StartListening),
+    )
 
     private fun listen(session: CallSession, event: CallEvent): Step {
         val at = event.atMillis

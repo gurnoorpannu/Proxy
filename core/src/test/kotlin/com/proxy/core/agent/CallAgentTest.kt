@@ -108,6 +108,23 @@ class CallAgentTest {
     }
 
     @Test
+    fun `carries on with the menu after the user hands the call back`() = runTest {
+        var connections = 0
+        val agent = agent {
+            if (++connections == 1) say(100, "Hello, welcome, how may we help you today?")
+            else say(100, "To block your card, press 2.")
+            awaitCancellation()
+        }
+        val run = launch { agent.run() }
+        advanceTimeBy(2_000)
+        assertEquals(CallState.HUMAN, agent.view.value.session.state)
+        agent.handBack()
+        advanceTimeBy(5_000)
+        assertEquals(listOf(DtmfKey.TWO), phone.pressed)
+        run.cancel()
+    }
+
+    @Test
     fun `reconnects after a dropped connection without asking the user`() = runTest {
         var connections = 0
         val agent = agent {

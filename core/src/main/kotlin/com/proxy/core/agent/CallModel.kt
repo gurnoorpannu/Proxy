@@ -40,6 +40,9 @@ sealed interface CallEvent {
     data class Trouble(val message: String, override val atMillis: Long) : CallEvent
     data class UserPressed(val key: DtmfKey, override val atMillis: Long) : CallEvent
     data class UserTookOver(override val atMillis: Long) : CallEvent
+
+    /** The person was a recording, or the user is done talking for now. */
+    data class UserHandedBack(override val atMillis: Long) : CallEvent
     data class Ended(override val atMillis: Long) : CallEvent
 
     /** Sent a few times a second, so that the engine can notice silence. */
@@ -51,6 +54,7 @@ sealed interface CallAction {
     data class Press(val key: DtmfKey) : CallAction
     data class AskUser(val reason: String) : CallAction
     data object AlertHuman : CallAction
+    data object StartListening : CallAction
     data object StopListening : CallAction
 }
 

@@ -10,6 +10,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -35,6 +36,11 @@ fun AgentPanel(agent: CallAgent, isMuted: Boolean) {
                 if (isMuted) Text("Unmute the call so Proxy can hear it.", color = MaterialTheme.colorScheme.error)
                 Button(onClick = agent::takeOver, modifier = Modifier.fillMaxWidth().height(64.dp)) {
                     Text("Take over", style = MaterialTheme.typography.titleLarge)
+                }
+            }
+            if (session.state == CallState.HUMAN) {
+                OutlinedButton(onClick = agent::handBack, modifier = Modifier.fillMaxWidth().height(64.dp)) {
+                    Text("Not a person? Hand back to Proxy")
                 }
             }
             if (view.partial.isNotEmpty()) Text(view.partial, color = MaterialTheme.colorScheme.secondary)
