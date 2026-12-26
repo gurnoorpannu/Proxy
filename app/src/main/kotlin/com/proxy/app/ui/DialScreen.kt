@@ -24,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -40,6 +41,7 @@ import com.proxy.core.agent.Goal
 @Composable
 fun DialScreen(number: String, onNumberChange: (String) -> Unit) {
     val context = LocalContext.current
+    val focus = LocalFocusManager.current
     val appLanguage = languageOf(LocalConfiguration.current.locales[0])
     var request by rememberSaveable { mutableStateOf("") }
     var sayFirst by rememberSaveable { mutableStateOf("") }
@@ -48,6 +50,7 @@ fun DialScreen(number: String, onNumberChange: (String) -> Unit) {
     var problem by remember { mutableStateOf<Int?>(null) }
 
     fun call(withProxy: Boolean) {
+        focus.clearFocus() // Closes the keyboard, which would cover a problem.
         val parsed = DialNumber.parse(number)
         problem = when {
             parsed == null -> R.string.error_number
