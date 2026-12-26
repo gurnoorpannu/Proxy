@@ -38,8 +38,7 @@ class CallEngine(private val config: EngineConfig = EngineConfig()) {
     private fun listen(session: CallSession, event: CallEvent): Step {
         val at = event.atMillis
         return when (event) {
-            is CallEvent.SpeechStarted -> Step(session.copy(isSomeoneSpeaking = true))
-            is CallEvent.SpeechEnded -> Step(session.copy(isSomeoneSpeaking = false, lastSpeechAtMillis = at))
+            is CallEvent.Speaking -> Step(session.copy(lastSpeechAtMillis = at))
             is CallEvent.Heard -> heard(session, event.text, at)
             is CallEvent.Judged ->
                 if (event.questionId == session.question?.id) judged(session, event.verdict, at) else Step(session)
@@ -72,7 +71,6 @@ class CallEngine(private val config: EngineConfig = EngineConfig()) {
                 heard = session.heard + listOf(words),
                 question = question,
                 verdict = null,
-                isSomeoneSpeaking = false,
                 lastSpeechAtMillis = at,
             ).log(at, "Heard: $text"),
             listOf(CallAction.Ask(question)),
@@ -112,7 +110,7 @@ class CallEngine(private val config: EngineConfig = EngineConfig()) {
 
     private fun tick(session: CallSession, at: Long): Step {
         val silence = at - session.lastSpeechAtMillis
-        val hasGoneQuiet = session.lines.isEmpty() && !session.isSomeoneSpeaking && silence >= config.silenceMeansHoldMillis
+        val hasGoneQuiet = session.lines.isEmpty() && silence >= config.silenceMeansHoldMillis
         return if (session.state == CallState.MENU && hasGoneQuiet) Step(session.copy(state = CallState.HOLD))
         else answerMenu(session, at)
     }
@@ -120,7 +118,7 @@ class CallEngine(private val config: EngineConfig = EngineConfig()) {
     /** Waits for the whole menu: either a pause, or the menu starting over. */
     private fun answerMenu(session: CallSession, at: Long): Step {
         val verdict = session.verdict ?: return Step(session)
-        val hasPaused = !session.isSomeoneSpeaking && at - session.lastSpeechAtMillis >= config.menuPauseMillis
+        val hasPaused = at - session.lastSpeechAtMillis >= config.menuPauseMillis
         if (session.state != CallState.MENU || !(hasPaused || session.hasMenuStartedOver)) return Step(session)
 
         val visit = session.visitTo(session.menuText)

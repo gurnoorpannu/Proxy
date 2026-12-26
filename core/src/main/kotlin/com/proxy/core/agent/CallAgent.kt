@@ -117,9 +117,11 @@ class CallAgent(
 
     private suspend fun hear(event: SpeechEvent) {
         when (event) {
-            SpeechEvent.Started -> inbox.send(CallEvent.SpeechStarted(clock()))
-            SpeechEvent.Ended -> inbox.send(CallEvent.SpeechEnded(clock()))
-            is SpeechEvent.Partial -> _view.update { it.copy(partial = event.text) }
+            SpeechEvent.Started, SpeechEvent.Ended -> inbox.send(CallEvent.Speaking(clock()))
+            is SpeechEvent.Partial -> {
+                _view.update { it.copy(partial = event.text) }
+                inbox.send(CallEvent.Speaking(clock()))
+            }
             is SpeechEvent.Final -> {
                 _view.update { it.copy(partial = "") }
                 inbox.send(CallEvent.Heard(event.text, clock()))

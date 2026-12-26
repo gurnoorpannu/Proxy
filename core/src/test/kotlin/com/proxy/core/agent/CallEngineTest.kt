@@ -24,8 +24,10 @@ class CallEngineTest {
     @Test
     fun `does not press while someone is still speaking`() {
         call.hear("For balance, press 1.", menu(DtmfKey.ONE, 0.95))
-        call.send { CallEvent.SpeechStarted(it) }
-        call.pass(5_000)
+        repeat(10) {
+            call.pass(500)
+            call.send { CallEvent.Speaking(it) }
+        }
         assertEquals(emptyList<DtmfKey>(), call.pressed)
     }
 

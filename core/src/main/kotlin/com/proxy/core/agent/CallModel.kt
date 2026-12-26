@@ -21,7 +21,6 @@ data class CallSession(
     val heard: List<Set<String>> = emptyList(),
     val question: Question? = null,
     val verdict: Verdict? = null,
-    val isSomeoneSpeaking: Boolean = false,
     val lastSpeechAtMillis: Long = 0,
     val visits: List<MenuVisit> = emptyList(),
     val needsUserReason: String? = null,
@@ -33,8 +32,9 @@ sealed interface CallEvent {
 
     data class Dialing(override val atMillis: Long) : CallEvent
     data class Connected(override val atMillis: Long) : CallEvent
-    data class SpeechStarted(override val atMillis: Long) : CallEvent
-    data class SpeechEnded(override val atMillis: Long) : CallEvent
+
+    /** Sent all through a sentence, so that a pause is the time since the last one. */
+    data class Speaking(override val atMillis: Long) : CallEvent
     data class Heard(val text: String, override val atMillis: Long) : CallEvent
     data class Judged(val questionId: Int, val verdict: Verdict, override val atMillis: Long) : CallEvent
     data class Trouble(val message: String, override val atMillis: Long) : CallEvent
