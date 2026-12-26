@@ -8,6 +8,7 @@ data class EngineConfig(
     val humanThreshold: Double = 0.8,
     /** Used when the line also has a greeting or an open question. */
     val humanThresholdWithCue: Double = 0.5,
+    val minWordsWithoutCue: Int = 3,
     val privateThreshold: Double = 0.6,
     /** Used when the line also names an OTP, PIN, CVV, password or card number. */
     val privateThresholdWithCue: Double = 0.3,
@@ -95,10 +96,14 @@ class CallEngine(private val config: EngineConfig = EngineConfig()) {
         }
     }
 
-    /** A recording repeats itself, so a repeated line is never a person. */
+    /**
+     * A recording repeats itself, so a repeated line is never a person. Noise and hold music often come back as one
+     * stray word, so a line that short needs a greeting or a question. A real person goes on to say more.
+     */
     private fun isHuman(line: Line, verdict: Verdict): Boolean {
         if (line.isRepeat) return false
         val hasCue = SpokenText.soundsLikeAPerson(line.text)
+        if (!hasCue && SpokenText.words(line.text).size < config.minWordsWithoutCue) return false
         return verdict.chanceOf(LineKind.HUMAN) >= if (hasCue) config.humanThresholdWithCue else config.humanThreshold
     }
 
