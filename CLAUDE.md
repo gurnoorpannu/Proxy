@@ -6,7 +6,9 @@ Android app that calls a helpline from the user's own phone, presses through the
 
 Milestone 0 is built and waiting for the phone test. **Do not start Milestone 1** until the user confirms that a call recording has clear speech and that a key press moved a menu.
 
-Nothing has been confirmed on a real phone yet.
+Nothing has been confirmed on a real phone yet. Test steps: `docs/milestone-0-phone-test.md`.
+
+Checked on the Android 17 emulator only: dialer role, outgoing and incoming calls, 112 going to the system dialer, capture during a call, WAV and report, and one Saaras clip.
 
 ## Milestones
 
@@ -42,6 +44,9 @@ export JAVA_HOME=/opt/homebrew/opt/openjdk@17
 ## Facts worth keeping
 
 - AOSP `AudioPolicyService::updateUidStates_l` silences capture during a call unless the app has an enabled accessibility service, is top or in a foreground service, and records with `VOICE_RECOGNITION`. Read in `main` and Android 14 to 16. Phone makers can change it.
+- On the Android 17 emulator, capture during a call was allowed with the accessibility service on and silenced with it off. Muting the call gave exact zeros there, so assume that listening needs an unmuted call.
+- `uiautomator dump` suspends other accessibility services. Do not use it while testing capture.
+- Compose is pinned to 2026.09.00 because later releases need Android SDK 37.1.
 - Silenced capture returns exact zeros, so all-zero audio means the system blocked it.
 - Android does not let a microphone foreground service start from the background. Start capture from a tap.
 - Saaras REST: multipart `file`, `model=saaras:v4`, `language_code=unknown` for auto-detect, 30 s at most, 0.49 rupees a minute. A bad key returns 403.
