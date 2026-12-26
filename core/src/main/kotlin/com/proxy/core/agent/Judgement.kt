@@ -10,8 +10,17 @@ sealed interface KeyOption {
     data object NoneFit : KeyOption
 }
 
-/** What Proxy asks a judge about the latest line. [keys] is empty when no key was offered. */
-data class Question(val id: Int, val goal: Goal, val lines: List<String>, val keys: Set<DtmfKey>)
+/**
+ * What Proxy asks a judge about the latest line. [keys] is empty when no key was offered.
+ * [holdMessage] is what the line said last while on hold. It helps to tell an advert from a person.
+ */
+data class Question(
+    val id: Int,
+    val goal: Goal,
+    val lines: List<String>,
+    val keys: Set<DtmfKey>,
+    val holdMessage: String? = null,
+)
 
 /** Probabilities from 0 to 1. [keys] is empty when the question offered none. */
 data class Verdict(val kinds: Map<LineKind, Double>, val keys: Map<KeyOption, Double> = emptyMap()) {

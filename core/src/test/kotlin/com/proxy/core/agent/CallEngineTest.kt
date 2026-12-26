@@ -186,6 +186,18 @@ class CallEngineTest {
     }
 
     @Test
+    fun `remembers the hold message until the hold is over`() {
+        call.hear("Please stay on the line.", Verdict(kinds(LineKind.HOLD)))
+        call.hear("Did you know? You can now pay in our app.", Verdict(kinds(LineKind.HOLD)))
+        assertEquals("Please stay on the line.", call.asked.last().holdMessage)
+        call.hear("For loans press 1, for cards press 2.", menu(DtmfKey.TWO, 0.9))
+        assertEquals("Did you know? You can now pay in our app.", call.asked.last().holdMessage)
+        call.pass(3_000)
+        call.hear("To block a card press 1.", menu(DtmfKey.ONE, 0.9))
+        assertNull(call.asked.last().holdMessage)
+    }
+
+    @Test
     fun `counts only the time Proxy listened for the user`() {
         call.pass(60_000)
         call.send { CallEvent.UserTookOver(it) }
