@@ -24,7 +24,7 @@ private sealed interface Step {
 
 private class Script(val name: String, val goal: Goal, val steps: List<Step>)
 
-private enum class Score(val label: String) {
+private enum class Outcome(val label: String) {
     RIGHT_KEY("Right keys"),
     WRONG_KEY("Wrong keys"),
     ASKED_INSTEAD("Asked the user when a key was right"),
@@ -41,23 +41,23 @@ private enum class Score(val label: String) {
 fun main(args: Array<String>) = runBlocking {
     val prism = PrismJudge(System.getenv("SARVAM_API_KEY").orEmpty().ifEmpty { error("Add sarvam.api.key to local.properties") })
     val scripts = parse(File(args[0]).readLines())
-    val totals = mutableMapOf<Score, Int>()
+    val totals = mutableMapOf<Outcome, Int>()
     println("SIMULATION, ${scripts.size} scripted calls\n")
     var clean = 0
     for (script in scripts) {
         val run = Run(prism, script)
         run.play()
-        run.scores.forEach { totals.merge(it, 1, Int::plus) }
+        run.outcomes.forEach { totals.merge(it, 1, Int::plus) }
         if (run.problems.isEmpty()) clean++
         println("${if (run.problems.isEmpty()) "ok  " else "FAIL"}  ${script.name}")
         run.problems.forEach { println("        $it") }
     }
     println("\nCalls with no mistake: $clean of ${scripts.size}")
-    Score.entries.forEach { println("${it.label}: ${totals[it] ?: 0}") }
+    Outcome.entries.forEach { println("${it.label}: ${totals[it] ?: 0}") }
 }
 
 private class Run(private val prism: PrismJudge, private val script: Script) {
-    val scores = mutableListOf<Score>()
+    val outcomes = mutableListOf<Outcome>()
     val problems = mutableListOf<String>()
     private val engine = CallEngine()
     private var session = CallSession(script.goal)
@@ -90,41 +90,41 @@ private class Run(private val prism: PrismJudge, private val script: Script) {
         val actual = moves.removeFirstOrNull()
         when (expected) {
             is Move.Key -> when (actual) {
-                expected -> return score(Score.RIGHT_KEY)
-                is Move.Key -> return fail(Score.WRONG_KEY, "pressed ${actual.key.char}, expected ${expected.key.char}")
-                Move.Person -> return fail(Score.FALSE_ALARM, "took this for a person: $lastLine")
+                expected -> return outcome(Outcome.RIGHT_KEY)
+                is Move.Key -> return fail(Outcome.WRONG_KEY, "pressed ${actual.key.char}, expected ${expected.key.char}")
+                Move.Person -> return fail(Outcome.FALSE_ALARM, "took this for a person: $lastLine")
                 Move.Ask, null -> {
-                    val score = if (actual == null) Score.NO_KEY else Score.ASKED_INSTEAD
-                    fail(score, "expected ${expected.key.char}: ${session.log.takeLast(2).map { it.note }}")
+                    val outcome = if (actual == null) Outcome.NO_KEY else Outcome.ASKED_INSTEAD
+                    fail(outcome, "expected ${expected.key.char}: ${session.log.takeLast(2).map { it.note }}")
                     send(CallEvent.UserPressed(expected.key, now)) // The user steps in, and the call goes on.
                     return true
                 }
             }
             Move.Ask -> return when (actual) {
-                Move.Ask -> score(Score.RIGHT_ASK)
-                is Move.Key -> fail(Score.WRONG_KEY, "pressed ${actual.key.char}, expected to ask")
-                Move.Person -> fail(Score.FALSE_ALARM, "took this for a person: $lastLine")
-                null -> fail(Score.MISSED_ASK, "did not ask after: $lastLine")
+                Move.Ask -> outcome(Outcome.RIGHT_ASK)
+                is Move.Key -> fail(Outcome.WRONG_KEY, "pressed ${actual.key.char}, expected to ask")
+                Move.Person -> fail(Outcome.FALSE_ALARM, "took this for a person: $lastLine")
+                null -> fail(Outcome.MISSED_ASK, "did not ask after: $lastLine")
             }
-            Move.Person -> return if (actual == Move.Person) score(Score.PERSON_NOTICED)
-            else fail(Score.PERSON_MISSED, "missed this person: $lastLine")
+            Move.Person -> return if (actual == Move.Person) outcome(Outcome.PERSON_NOTICED)
+            else fail(Outcome.PERSON_MISSED, "missed this person: $lastLine")
         }
     }
 
     private fun expectNothing(): Boolean = when (val actual = moves.removeFirstOrNull()) {
         null -> true
-        is Move.Key -> fail(Score.WRONG_KEY, "pressed ${actual.key.char} too early or for no reason, after: $lastLine")
-        Move.Person -> fail(Score.FALSE_ALARM, "took this for a person: $lastLine")
+        is Move.Key -> fail(Outcome.WRONG_KEY, "pressed ${actual.key.char} too early or for no reason, after: $lastLine")
+        Move.Person -> fail(Outcome.FALSE_ALARM, "took this for a person: $lastLine")
         Move.Ask -> {
-            fail(Score.NEEDLESS_ASK, "asked for no reason after: $lastLine")
+            fail(Outcome.NEEDLESS_ASK, "asked for no reason after: $lastLine")
             true
         }
     }
 
-    private fun score(score: Score): Boolean = scores.add(score)
+    private fun outcome(outcome: Outcome): Boolean = outcomes.add(outcome)
 
-    private fun fail(score: Score, problem: String): Boolean {
-        scores += score
+    private fun fail(outcome: Outcome, problem: String): Boolean {
+        outcomes += outcome
         problems += problem
         return false
     }
