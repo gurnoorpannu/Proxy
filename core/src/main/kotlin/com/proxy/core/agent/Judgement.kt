@@ -1,0 +1,22 @@
+package com.proxy.core.agent
+
+import com.proxy.core.DtmfKey
+
+enum class LineKind { MENU, HOLD, HUMAN, PRIVATE_DETAILS, ENDING }
+
+sealed interface KeyOption {
+    data class Press(val key: DtmfKey) : KeyOption
+    data object Wait : KeyOption
+    data object NoneFit : KeyOption
+}
+
+/** What Proxy asks a judge about the latest line. [keys] is empty when no key was offered. */
+data class Question(val id: Int, val goal: Goal, val lines: List<String>, val keys: Set<DtmfKey>)
+
+/** Probabilities from 0 to 1. [keys] is empty when the question offered none. */
+data class Verdict(val kinds: Map<LineKind, Double>, val keys: Map<KeyOption, Double> = emptyMap()) {
+    val kind: LineKind get() = kinds.maxBy { it.value }.key
+    val bestKey: Map.Entry<KeyOption, Double>? get() = keys.maxByOrNull { it.value }
+
+    fun chanceOf(kind: LineKind): Double = kinds[kind] ?: 0.0
+}
