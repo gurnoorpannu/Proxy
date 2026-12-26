@@ -1,0 +1,201 @@
+# Scripted helpline calls, all made up. Written before the first run, with the expected answers.
+#
+# @ name | language | what the caller needs
+# A line of text is one sentence heard. A blank line is a 3 second pause.
+# = 3      Proxy must have pressed 3 by now
+# = ask    Proxy must have asked the user by now
+# = person Proxy must have noticed a person by now
+# Anything Proxy does at another moment counts against it.
+
+@ English menu, one level | English | My internet is slow
+Welcome to customer care.
+For recharge, press 1. For billing, press 2. For network or internet problems, press 3.
+
+= 3
+All our agents are busy. Please stay on the line.
+
+All our agents are busy. Please stay on the line.
+
+Hi, this is Neha speaking, how can I help you today?
+= person
+
+@ Hindi language menu, then two levels | Hindi | मेरा सिम खो गया है, बंद करवाना है
+हिंदी के लिए 1 दबाएं। For English press 2.
+
+= 1
+रिचार्ज के लिए 1 दबाएं, सिम से जुड़ी सहायता के लिए 2 दबाएं, इंटरनेट के लिए 3 दबाएं।
+
+= 2
+नया सिम लेने के लिए 1 दबाएं, खोया हुआ सिम बंद करने के लिए 2 दबाएं।
+
+= 2
+कृपया प्रतीक्षा करें, आपकी कॉल हमारे लिए महत्वपूर्ण है।
+
+नमस्ते, मैं अमित बोल रहा हूं, बताइए क्या समस्या है?
+= person
+
+@ Punjabi menu | Punjabi | ਮੇਰਾ ਬਿੱਲ ਬਹੁਤ ਜ਼ਿਆਦਾ ਆਇਆ ਹੈ
+ਨਵੇਂ ਕਨੈਕਸ਼ਨ ਲਈ 1 ਦਬਾਓ, ਬਿੱਲ ਦੀ ਜਾਣਕਾਰੀ ਜਾਂ ਸ਼ਿਕਾਇਤ ਲਈ 2 ਦਬਾਓ, ਖਰਾਬੀ ਦੀ ਰਿਪੋਰਟ ਲਈ 3 ਦਬਾਓ।
+
+= 2
+ਸਾਡੇ ਸਾਰੇ ਅਧਿਕਾਰੀ ਵਿਅਸਤ ਹਨ, ਕਿਰਪਾ ਕਰਕੇ ਉਡੀਕ ਕਰੋ।
+
+ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ ਜੀ, ਮੈਂ ਸਿਮਰਨ ਬੋਲ ਰਹੀ ਹਾਂ, ਦੱਸੋ ਕੀ ਮਦਦ ਕਰਾਂ?
+= person
+
+@ Request in one language, menu in another | Punjabi | ਮੇਰਾ ਗੀਜ਼ਰ ਠੀਕ ਨਹੀਂ ਚੱਲ ਰਿਹਾ
+For a new product, press 1. For service or repair, press 2. For an existing complaint, press 3.
+
+= 2
+
+@ Keys spoken as words | English | I want to track my parcel
+To book a pickup press one. To track a shipment press two. For anything else press zero.
+
+= 2
+
+@ Keys spoken as Hindi words | Hindi | गैस सिलेंडर बुक करना है
+सिलेंडर बुक करने के लिए एक दबाएं। शिकायत दर्ज करने के लिए दो दबाएं। अधिकारी से बात करने के लिए नौ दबाएं।
+
+= 1
+
+@ Roman Hindi request | Hindi | mera refund abhi tak nahi aaya
+ऑर्डर की स्थिति के लिए 1 दबाएं। रिटर्न या रिफंड के लिए 2 दबाएं। नए ऑर्डर के लिए 3 दबाएं।
+
+= 2
+
+@ Star key | English | I want to talk to an agent
+For your balance, press 1. For recent offers, press 2. To speak to our customer care executive, press star.
+
+= *
+
+@ Zero for an agent | Hindi | मुझे किसी अधिकारी से बात करनी है
+बैलेंस के लिए 1 दबाएं। मिनी स्टेटमेंट के लिए 2 दबाएं। ग्राहक सेवा अधिकारी से बात करने के लिए 0 दबाएं।
+
+= 0
+
+@ Long menu in several sentences | English | My washing machine is leaking
+Thank you for calling. Your call may be recorded for training.
+For televisions, press 1.
+For refrigerators, press 2.
+For washing machines, press 3.
+For air conditioners, press 4.
+For anything else, press 5.
+
+= 3
+To register a repair request, press 1. For installation, press 2. For product information, press 3.
+
+= 1
+
+@ No option fits | English | I want to cancel my gym membership
+To book a flight, press 1. To change a flight, press 2. For baggage, press 3.
+
+= ask
+
+@ The call asks for an OTP | Hindi | मेरा कार्ड ब्लॉक करना है
+कार्ड ब्लॉक करने के लिए 1 दबाएं। बैलेंस के लिए 2 दबाएं।
+
+= 1
+कृपया अपने रजिस्टर्ड मोबाइल पर भेजा गया 6 अंकों का ओटीपी दर्ज करें।
+= ask
+
+@ The call asks for a card number | English | Block my credit card
+To block a card, press 1. For rewards, press 2.
+
+= 1
+Please enter your 16 digit card number followed by the hash key.
+= ask
+
+@ The same menu comes back | English | My phone has no signal
+For recharge, press 1. For network problems, press 2.
+
+= 2
+For recharge, press 1. For network problems, press 2.
+
+= ask
+
+@ Stray words between menus | Hindi | मेरा इंटरनेट धीमा है
+रिचार्ज के लिए 1 दबाएं। इंटरनेट की समस्या के लिए 2 दबाएं।
+
+= 2
+हाँ।
+
+धन्यवाद।
+इंटरनेट धीमा होने पर 1 दबाएं। इंटरनेट बंद होने पर 2 दबाएं।
+
+= 1
+
+@ Stray words on hold | English | My order is late
+Please hold while we connect you.
+
+Okay.
+
+Thank you.
+
+Yeah.
+
+Hello, am I speaking with the customer?
+= person
+
+@ An advert that asks a question | English | My internet is slow
+Please stay on the line.
+
+Did you know you can now recharge from our app and win exciting prizes?
+
+Looking for a faster plan? Try our new fibre plan with unlimited data.
+
+Good afternoon, my name is Karan. May I have your name please?
+= person
+
+@ A Hindi advert on hold | Hindi | बिल गलत आया है
+कृपया लाइन पर बने रहें।
+
+क्या आप जानते हैं? अब आप हमारे ऐप से घर बैठे बिल भर सकते हैं।
+
+आपकी कॉल जल्द ही हमारे अधिकारी से जोड़ी जाएगी।
+
+जी नमस्कार, मैं पूजा, आपकी क्या सहायता कर सकती हूं?
+= person
+
+@ A person who does not greet | Hindi | मेरा रिचार्ज नहीं हुआ
+कृपया प्रतीक्षा करें।
+
+हां जी बोलिए, क्या दिक्कत आ रही है आपको?
+= person
+
+@ A person who asks for a detail | English | My broadband is down
+Please wait while we transfer your call.
+
+Sorry for the wait, sir. Can you tell me since when it is not working?
+= person
+
+@ A person right after the menu | Punjabi | ਮੇਰੀ ਬਿਜਲੀ ਬੰਦ ਹੈ
+ਬਿਜਲੀ ਬੰਦ ਹੋਣ ਦੀ ਸ਼ਿਕਾਇਤ ਲਈ 1 ਦਬਾਓ, ਬਿੱਲ ਲਈ 2 ਦਬਾਓ।
+
+= 1
+ਹਾਂਜੀ, ਕਿਹੜੇ ਇਲਾਕੇ ਤੋਂ ਬੋਲ ਰਹੇ ਹੋ?
+= person
+
+@ A recorded welcome that sounds like a person | English | I need a copy of my bill
+Hello and welcome to City Power. We are happy to help you.
+For power cuts, press 1. For bills and payments, press 2.
+
+= 2
+
+@ Queue position messages | Hindi | मुझे डॉक्टर का अपॉइंटमेंट चाहिए
+अपॉइंटमेंट के लिए 1 दबाएं। रिपोर्ट के लिए 2 दबाएं। इमरजेंसी के लिए 3 दबाएं।
+
+= 1
+आप कतार में चौथे नंबर पर हैं।
+
+आप कतार में दूसरे नंबर पर हैं।
+
+नमस्ते, अस्पताल से रीना बोल रही हूं, किस डॉक्टर को दिखाना है?
+= person
+
+@ A menu that says to stay on the line | English | I want to talk to a person
+For balance, press 1. For offers, press 2. To speak to an agent, please stay on the line.
+
+Connecting you to an agent. This call may be recorded.
+
+Hello, Farah here, how may I assist you?
+= person

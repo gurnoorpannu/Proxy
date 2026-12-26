@@ -40,3 +40,12 @@ tasks.register<JavaExec>("replay") {
     workingDir = rootDir
     environment("SARVAM_API_KEY", sarvamApiKey)
 }
+
+tasks.register<JavaExec>("calls") {
+    description = "Runs the scripted calls in eval/calls.txt through the real Prism. No phone and no audio."
+    mainClass = "com.proxy.eval.ScriptedCallsKt"
+    classpath = sourceSets["main"].runtimeClasspath
+    workingDir = rootDir
+    args("eval/calls.txt")
+    environment("SARVAM_API_KEY", sarvamApiKey)
+}
