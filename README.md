@@ -1,53 +1,82 @@
 # Proxy
 
-Calling customer care in India means pressing through menus and then waiting on hold. Proxy does that part for you, from your own phone and your own number. You do the talking.
+Calling customer care in India means pressing through menus and then waiting on hold. People put it off for days. Proxy does that part for you, from your own phone and your own number. You do the talking.
 
-Built for the Sarvam AI Year-End Hackathon, "Stop Procrastinating" track. **This is work in progress.** The core loop works. The full experience is still being built.
+Built for the Sarvam AI Year-End Hackathon, "Stop Procrastinating" track.
+
+**Demo video:** to be added.
 
 ## How it works
 
-1. You type a helpline number and what you need, in Hindi, English or Punjabi.
+1. Say or type what you need, in Hindi, English or Punjabi, and enter the helpline number.
 2. Proxy places the call on loudspeaker and listens to the menu.
 3. It waits for the whole menu, then presses the key that fits. If it is not sure, it asks you.
-4. It waits through hold messages.
-5. When a person answers, it stops listening and hands the call to you.
+4. It waits through hold messages and adverts.
+5. When a person answers, your phone vibrates and shows a full-screen alert, even when locked. Proxy plays a short line that asks the person to wait, and suggests what you can say first.
+6. Tap **I am here**. Proxy stops listening and you talk.
 
-Proxy never talks to customer care for you. It never enters an OTP, PIN, CVV, password or card number.
+That short line is the only thing Proxy ever says on a call. It never enters an OTP, PIN, CVV, password or card number. **Take over** is on the screen for as long as Proxy is working.
+
+## Try it without calling anyone
+
+**Start practice call** on the **Call** tab runs a made-up helpline with recorded voices. It is a simulation and places no phone call. Sarvam does the listening and choosing, as on a real call. It needs only the microphone permission and a Sarvam key, and takes about a minute.
 
 ## Sarvam products used
 
 | Product | What it does here |
 | --- | --- |
-| Saaras v4, live WebSocket | Turns the call into text while the menu plays, with automatic language detection |
+| Saaras v4 | Turns the call into text while the menu plays, and turns your spoken request into text. Detects the language by itself |
 | Sarvam Prism | Decides whether a line is a menu, a hold message, a person, a request for private details or a goodbye. Chooses the key, with a probability |
+| Sarvam 105B | Turns what you said into a short, clear request, and writes the first thing you can say to the person |
+| Bulbul v4 | Speaks the "please wait" line in the language of the call. It also made the voices for the practice call |
 
 Proxy presses a key only when Prism gives it at least 70%. Plain rules back Prism up. For example, a line that repeats is a recording, not a person.
 
-## What has been tested
+## Results
 
-On a Samsung Galaxy S24 with Android 17, calling Jio on 199:
+In simulated calls, using the real Prism on written helpline scripts:
+
+| | First run, 24 calls | After one fix, same 24 plus 8 new calls |
+| --- | --- | --- |
+| Calls with no mistake | 23 | 32 |
+| Right keys | 21 of 21 | 23 of 23 |
+| Wrong keys | 0 | 0 |
+| People missed | 0 | 0 |
+| False alarms | 1 | 0 |
+
+The false alarm was a Hindi advert that Proxy took for a person. [The evaluation page](docs/evaluation.md) explains the fix and what these numbers do not show.
+
+On a real call to Jio on 199, with a Samsung Galaxy S24:
 
 - Proxy heard the whole Punjabi menu and pressed 3 for "my internet is slow", which is the network problems option.
-- On that same call it then mistook noise for a person and missed the second menu. That is fixed, but not yet retested on a real call.
+- It then took noise for a person and missed the second menu. That is fixed, but not yet tested again on a real call.
 
-In the real app on an Android emulator, with synthetic voices fed into the microphone:
+In the real app on an Android 17 emulator, with synthetic voices:
 
 - It got through two menus and two hold messages, then noticed the person.
-- It asked the user when no option fitted.
+- The alert woke a locked screen. The vibration stopped at **I am here**.
 
-Prism on 16 made-up lines: 16 of 16 recognised, 6 of 6 keys right, in both the original language and English. This is a small set. We also changed one question after an earlier run got 5 of 6 keys.
+## Install
+
+You need Android 10 or later and a Sarvam API key from [dashboard.sarvam.ai](https://dashboard.sarvam.ai).
+
+Google Play restricts apps that use an accessibility service to hear calls, so Proxy is shared as an APK.
+
+1. Install the APK and open Proxy.
+2. Finish the four steps on **Setup**. Proxy checks your key with Sarvam and stores it encrypted on the phone.
+3. If Android greys out the accessibility switch, tap **Open app info**, then the three dots, then **Allow restricted settings**.
 
 ## Privacy
 
-- Call audio goes to Sarvam to be turned into text. Proxy never saves the audio.
+- Your spoken request and the call audio go to Sarvam to be turned into text. Proxy never saves the audio.
 - Proxy listens only on a call you start with **Call with Proxy**.
-- Emergency numbers always go to the phone's own dialer.
+- Proxy never places a call without your tap. Emergency numbers always go to the phone's own dialer.
 
 ## Build
 
-You need JDK 17, the Android SDK and a [Sarvam API key](https://docs.sarvam.ai).
+You need JDK 17 and the Android SDK.
 
-1. Add the key to `local.properties`. Git ignores this file.
+1. To skip typing the key in debug builds, add it to `local.properties`. Git ignores this file.
 
    ```properties
    sarvam.api.key=YOUR_KEY
@@ -59,22 +88,23 @@ You need JDK 17, the Android SDK and a [Sarvam API key](https://docs.sarvam.ai).
    ./gradlew :app:installDebug
    ```
 
-3. Open Proxy and finish the three steps on **Setup**.
-
-Do not share a debug APK. It contains your key.
+Do not share a debug APK. It contains your key. `./gradlew :app:assembleRelease` makes one without it.
 
 ## Code
 
 | Module | Contents |
 | --- | --- |
 | `core` | Call states and decisions. Plain Kotlin, tested without a phone |
-| `sarvam` | Saaras and Prism clients |
+| `sarvam` | Clients for the four Sarvam products |
 | `app` | The Android app |
-| `eval` | Simulated calls and Prism checks. These use real credits |
+| `eval` | Scripted calls, transcript replay and Prism checks. These use real credits |
 
 ## Known limits
 
-- Proxy must be the default phone app, and it needs an accessibility service. Android blocks call audio for apps without one. Google Play restricts this use, so Proxy will be shared as an APK.
+- Only one phone model has been tested on real calls, and only with one company.
+- The alert, the "please wait" line and the spoken request have not been tested on a real phone yet. We do not know whether the other side can hear the line.
+- Proxy must be the default phone app, and it needs an accessibility service. Android blocks call audio for apps without one.
 - The call must be on loudspeaker and unmuted while Proxy listens.
-- Only one phone model has been tested.
-- There is no sound or vibration yet when a person answers.
+- Proxy understands menus that use keys. It cannot answer a menu that asks you to speak.
+- Error messages from Sarvam appear in English.
+- Changing the app language inside Proxy needs Android 13 or later.

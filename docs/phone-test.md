@@ -1,39 +1,42 @@
-# Phone test, Milestone 1
+# Phone test
 
-This test answers three questions. Does Proxy press the right key by itself? Does it notice hold messages and a real person? Does it still hear with the screen locked?
+This test checks four things on a real call. Does Proxy get through two menus? Does the alert reach you with the phone locked? Can the other side hear the "please wait" line? Does a spoken request work?
 
-Proxy sends the call audio to Sarvam to turn it into text. It does not save the audio. A five-minute call costs about 2.50 rupees of Sarvam credit.
+A five-minute call costs about 2.50 rupees of Sarvam credit.
 
 ## Install
 
-1. Connect the phone by USB.
-2. Build and install:
+1. Connect the phone by USB and run:
 
    ```bash
    JAVA_HOME=/opt/homebrew/opt/openjdk@17 ./gradlew :app:installDebug
    ```
 
-3. Open Proxy. All three steps on **Setup** must say **Done**.
+2. Open Proxy. Every step on **Setup** must say **Done**.
 
-## Call 1: the menu
+## Practice call, no phone call placed
 
-4. On **Dial**, enter a helpline number from the company's official site. Do not use a bank for this test.
-5. Type what you need, such as "recharge problem", and choose the menu language.
-6. Turn the call volume to maximum and tap **Call with Proxy**. Stay silent.
-7. Do not press any key. Watch the log on the card. It shows what Proxy heard, the key it pressed and how sure it was.
-8. If the card says **Proxy needs you**, press the key yourself. Proxy carries on after that.
-9. If a person answers, check that the card says **Your turn to talk**. Say that you called by mistake, thank them and hang up.
+3. On **Call**, tap **Start practice call**. Turn the volume up.
+4. It should press 3, then 1, wait, and show **A person answered** after about a minute.
+5. Check that the phone vibrates and that you hear the "please wait" line. Tap **I am here**. Both must stop.
 
-## Call 2: the locked screen
+## Real call: Jio on 199
 
-10. Call again. As soon as the card says **Listening to the menu**, lock the screen for 20 seconds.
-11. Unlock it. Check whether the log has lines from the time the screen was locked.
+6. Tap **Say it instead**, say that your internet is slow, then tap **I am done speaking**. Check the text.
+7. Choose ਪੰਜਾਬੀ, turn the call volume to maximum and tap **Call with Proxy**. Stay silent and press nothing.
+8. It should press 3, then 1.
+9. Lock the phone while it waits.
+10. When the alert comes, tap **I am here**. Ask the person whether they heard a voice asking them to wait. Then say you called by mistake, thank them and hang up.
+
+## Second phone, for the "please wait" line
+
+If no person answers on 199, call a friend with **Call with Proxy**. Ask them to pick up and say "Hello, how can I help you?", and then to tell you what they heard.
 
 ## Report back
 
-12. Which keys did it press, and were they right?
-13. Did it ask for you when it should have? Did it miss a person, or call a recording a person?
-14. Did it hear anything while the screen was locked?
-15. A screenshot of the card helps.
+11. Which keys did it press, and were they right?
+12. Did the locked phone light up and vibrate?
+13. Did the other side hear the line?
+14. A screenshot of **Last call** helps.
 
-If the card says "Proxy cannot hear the call", unmute the call and check step 3.
+If the card says "Unmute the call so Proxy can hear it", unmute the call. If it still hears nothing, check step 3 on **Setup**.

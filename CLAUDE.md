@@ -4,7 +4,16 @@ Android app that calls a helpline from the user's own phone, presses through the
 
 ## Status
 
-Milestone 0 passed on a real phone. Milestone 1 pressed the right key by itself on a real call. The second menu failed and is fixed, waiting for a retest: `docs/phone-test.md`.
+Milestone 0 passed on a real phone. Milestone 1 pressed the right key by itself on a real call. The second menu failed and is fixed, waiting for a retest. Milestone 2 is built and checked on the emulator only. Milestone 3 lacks the demo video and a published APK. Next real call: `docs/phone-test.md`.
+
+Milestones 2 and 3 evidence, 26 December 2026, emulator and real Sarvam, not a phone:
+
+- 32 scripted calls: first run 23 of 24 with one false alarm, after the fix 32 of 32. Details in `docs/evaluation.md`.
+- Practice call: pressed 3 and 1, waited through two holds, noticed the person. Also in Punjabi with large text.
+- Full call with a PIN-locked screen: the full-screen alert woke it, and the vibration stopped at "I am here".
+- Spoken Hindi request became text and set the call language. It failed once when the test fed sound too early, so retry it on a phone.
+- Key entry: a wrong key is refused with a message. A right key has not been typed into the release build.
+- The release APK does not contain the key. It is signed with the debug key, so it can update a debug build.
 
 Milestone 1 evidence so far, 26 December 2026:
 
@@ -62,6 +71,8 @@ export JAVA_HOME=/opt/homebrew/opt/openjdk@17
 
 ## Facts worth keeping
 
+- Prism needs the last hold message to tell an advert from a person. `Question.holdMessage` carries it.
+- App text lives in `values`, `values-hi` and `values-pa`. Change all three together.
 - AOSP `AudioPolicyService::updateUidStates_l` silences capture during a call unless the app has an enabled accessibility service, is top or in a foreground service, and records with `VOICE_RECOGNITION`. Read in `main` and Android 14 to 16. Phone makers can change it.
 - On the Android 17 emulator, capture during a call was allowed with the accessibility service on and silenced with it off. Muting the call gave exact zeros there, so assume that listening needs an unmuted call.
 - `uiautomator dump` suspends other accessibility services. Do not use it while testing capture.
