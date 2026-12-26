@@ -64,7 +64,7 @@ private class Score(val label: String) {
 fun main() = runBlocking {
     val judge = PrismJudge(System.getenv("SARVAM_API_KEY").orEmpty().ifEmpty { error("Add sarvam.api.key to local.properties") })
     val threshold = EngineConfig().keyThreshold
-    val gate = Semaphore(4)
+    val gate = Semaphore(1) // Faster goes over the Prism rate limit.
     listOf<Pair<String, (Example) -> List<String>>>("Original" to { it.original }, "English" to { it.english }).forEach { (name, linesOf) ->
         val score = Score(name)
         val verdicts = examples.map { example ->
