@@ -13,10 +13,10 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 
-/** A SIMULATION. Arguments: a transcript with one line per sentence heard, a language, then one or more requests. */
+/** A SIMULATION. Arguments: a transcript with one line per sentence heard and a blank line for a pause, a language, then one or more requests. */
 fun main(args: Array<String>) = runBlocking {
     val prism = PrismJudge(System.getenv("SARVAM_API_KEY").orEmpty().ifEmpty { error("Add sarvam.api.key to local.properties") })
-    val lines = File(args[0]).readLines().filter(String::isNotBlank)
+    val lines = File(args[0]).readLines()
     println("SIMULATION, not a real call")
     val gate = Semaphore(1) // Faster goes over the Prism rate limit.
     args.drop(2)
@@ -51,10 +51,8 @@ private suspend fun replay(prism: PrismJudge, lines: List<String>, goal: Goal): 
     }
 
     send(CallEvent.Connected(now))
-    for (line in lines) {
-        now += 1_000
-        send(CallEvent.Heard(line, now))
+    for (line in lines + "") {
+        now += if (line.isBlank()) 3_000 else 1_000
+        send(if (line.isBlank()) CallEvent.Tick(now) else CallEvent.Heard(line, now))
     }
-    now += 3_000
-    send(CallEvent.Tick(now))
 }
