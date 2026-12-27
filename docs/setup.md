@@ -2,6 +2,10 @@
 
 You need a phone with Android 10 or later, a SIM, and an API key from [dashboard.sarvam.ai](https://dashboard.sarvam.ai). Transcribing a call costs about half a rupee of Sarvam credit a minute.
 
+## Install
+
+Download the APK from the [latest release](https://github.com/gurnoorpannu/Proxy/releases/latest) on your phone and open it. Android asks you to allow installs from your browser first.
+
 ## Set up the app
 
 Open Proxy and finish the four steps on the **Setup** tab. You can change the app language at the top of that tab on Android 13 or later.

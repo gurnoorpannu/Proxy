@@ -4,7 +4,7 @@ Proxy is an Android app that calls a helpline for you, presses through the menu,
 
 We built it for the "Stop Procrastinating" track of the Sarvam AI Year-End Hackathon. People put off calls to customer care because of the menu and the hold music, so Proxy takes over that part.
 
-**[Watch the demo](docs/proxy-demo.mp4)**, 82 seconds. It shows the practice call on an emulator, with a made-up helpline. **APK download:** _to be added._
+**[Watch the demo](docs/proxy-demo.mp4)**, 82 seconds. It shows the practice call on an emulator, with a made-up helpline. **[Download the APK](https://github.com/gurnoorpannu/Proxy/releases/latest)** for Android 10 or later. You need your own Sarvam key.
 
 | Say what you need | Proxy works through the menu | A person answers |
 | --- | --- | --- |

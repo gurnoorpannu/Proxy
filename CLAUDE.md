@@ -4,7 +4,7 @@ Android app that calls a helpline from the user's own phone, presses through the
 
 ## Status
 
-Milestone 0 passed on a real phone. Milestone 1 pressed the right key by itself on a real call. On 27 December it got through two real menus with 3 and 1. The third menu is fixed, waiting for a retest. Milestone 2 is built and checked on the emulator. On the phone only the practice call has been run. Milestone 3 lacks a real-call video and a published APK. Next real call: `docs/phone-test.md`.
+Milestone 0 passed on a real phone. Milestone 1 pressed the right key by itself on a real call. On 27 December it got through two real menus with 3 and 1. The third menu is fixed, waiting for a retest. Milestone 2 is built and checked on the emulator. On the phone only the practice call has been run. Milestone 3 lacks a real-call video. The APK is published as GitHub release v0.3.0. Next real call: `docs/phone-test.md`.
 
 Added 27 December 2026, emulator and real Sarvam, not a phone:
 
