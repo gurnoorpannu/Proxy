@@ -15,6 +15,40 @@ class SpokenTextTest {
     }
 
     @Test
+    fun `finds offered keys in every other language`() {
+        listOf(
+            "ব্যালেন্সের জন্য এক টিপুন, নেটওয়ার্কের জন্য ২ টিপুন।",
+            "બેલેન્સ માટે ૧ દબાવો, નેટવર્ક માટે બે દબાવો.",
+            "ಬ್ಯಾಲೆನ್ಸ್‌ಗಾಗಿ 1 ಅನ್ನು ಒತ್ತಿ, ನೆಟ್‌ವರ್ಕ್‌ಗಾಗಿ ಎರಡು ಒತ್ತಿ.",
+            "ബാലൻസിനായി 1 അമർത്തുക, നെറ്റ്‌വർക്കിനായി രണ്ട് അമർത്തുക.",
+            "बॅलन्ससाठी एक दाबा, नेटवर्कसाठी दोन दाबा.",
+            "ବାଲାନ୍ସ ପାଇଁ ୧ ଦବାନ୍ତୁ, ନେଟୱାର୍କ ପାଇଁ ଦୁଇ ଦବାନ୍ତୁ।",
+            "இருப்புக்கு 1ஐ அழுத்தவும், நெட்வொர்க்கிற்கு 2-ஐ அழுத்தவும்.",
+            "బ్యాలెన్స్ కోసం ఒకటి నొక్కండి, నెట్‌వర్క్ కోసం 2 నొక్కండి.",
+        ).forEach { assertEquals(it, setOf(DtmfKey.ONE, DtmfKey.TWO), SpokenText.offeredKeys(it)) }
+        assertEquals(emptySet<DtmfKey>(), SpokenText.offeredKeys("Get a new 4G plan"))
+    }
+
+    @Test
+    fun `spots an OTP and a greeting even with an ending joined on`() {
+        listOf(
+            "ওটিপি দিন", "તમારો ઓટીપી આપો", "ನಿಮ್ಮ ಒಟಿಪಿಯನ್ನು ಹೇಳಿ", "നിങ്ങളുടെ ഒടിപി പറയുക", "तुमचा ओटीपी सांगा",
+            "ଆପଣଙ୍କ ଓଟିପି କୁହନ୍ତୁ", "உங்கள் ஓடிபியை சொல்லுங்கள்", "మీ ఓటీపీని చెప్పండి",
+        ).forEach { assertTrue(it, SpokenText.mentionsPrivateDetails(it)) }
+        listOf("হ্যালো", "હેલો", "ಹಲೋ", "ഹലോ", "हॅलो", "ହେଲୋ", "ஹலோ", "హలో")
+            .forEach { assertTrue(it, SpokenText.soundsLikeAPerson(it)) }
+    }
+
+    @Test
+    fun `keeps each key with its option in Tamil and Bengali`() {
+        assertEquals(
+            "இருப்புக்கு 1ஐ அழுத்தவும்।\nநெட்வொர்க்கிற்கு 2ஐ அழுத்தவும்।",
+            SpokenText.menuRows(listOf("இருப்புக்கு. 1ஐ அழுத்தவும். நெட்வொர்க்கிற்கு. 2ஐ அழுத்தவும்.")),
+        )
+        assertEquals("বিলের জন্য 1 টিপুন।\nসিমের জন্য 2 টিপুন।", SpokenText.menuRows(listOf("বিলের জন্য। 1 টিপুন। সিমের জন্য। 2 টিপুন।")))
+    }
+
+    @Test
     fun `does not read keys out of longer numbers`() {
         assertEquals(emptySet<DtmfKey>(), SpokenText.offeredKeys("Call us on 18001234 or visit in 24 hours"))
     }
