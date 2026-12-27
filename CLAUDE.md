@@ -4,7 +4,13 @@ Android app that calls a helpline from the user's own phone, presses through the
 
 ## Status
 
-Milestone 0 passed on a real phone. Milestone 1 pressed the right key by itself on a real call. The second menu failed and is fixed, waiting for a retest. Milestone 2 is built and checked on the emulator only. Milestone 3 lacks the demo video and a published APK. Next real call: `docs/phone-test.md`.
+Milestone 0 passed on a real phone. Milestone 1 pressed the right key by itself on a real call. The second menu failed and is fixed, waiting for a retest. Milestone 2 is built and checked on the emulator only. Milestone 3 lacks a real-call video and a published APK. Next real call: `docs/phone-test.md`.
+
+Added 27 December 2026, emulator and real Sarvam, not a phone:
+
+- 11 languages in the app, the word lists, the "please wait" line and the scripted calls. First run of the 16 new calls 15 of 16, after the fix 52 of 52. No native speaker has checked the eight new translations.
+- A call that asks for an OTP or PIN now closes the microphone until the user taps "Done, Proxy can listen". Checked on the emulator: closed 7 s after the request began, no digits in the log.
+- `docs/proxy-demo.mp4` shows the practice call and says it is a simulation.
 
 Milestones 2 and 3 evidence, 26 December 2026, emulator and real Sarvam, not a phone:
 
@@ -72,7 +78,9 @@ export JAVA_HOME=/opt/homebrew/opt/openjdk@17
 ## Facts worth keeping
 
 - Prism needs the last hold message to tell an advert from a person. `Question.holdMessage` carries it.
-- App text lives in `values`, `values-hi` and `values-pa`. Change all three together.
+- App text lives in `values` and ten `values-xx` folders. Change all of them together.
+- A new language needs `Language`, `speakers`, `PleaseWaitLine`, `Languages.kt`, `locales_config.xml`, `values-xx` and the word lists in `SpokenText`. Odia is `od-IN` for Sarvam and `or` for Android.
+- Prism gets a separate question for private details. Putting it in the main question caused a false alarm on an advert.
 - AOSP `AudioPolicyService::updateUidStates_l` silences capture during a call unless the app has an enabled accessibility service, is top or in a foreground service, and records with `VOICE_RECOGNITION`. Read in `main` and Android 14 to 16. Phone makers can change it.
 - On the Android 17 emulator, capture during a call was allowed with the accessibility service on and silenced with it off. Muting the call gave exact zeros there, so assume that listening needs an unmuted call.
 - `uiautomator dump` suspends other accessibility services. Do not use it while testing capture.
