@@ -4,7 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
@@ -27,6 +27,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.proxy.app.R
@@ -101,15 +102,15 @@ fun DialScreen(number: String, onNumberChange: (String) -> Unit) {
             )
         }
     }
-    Button(onClick = { call(withProxy = true) }, modifier = Modifier.fillMaxWidth().height(72.dp)) {
-        Text(stringResource(R.string.call_with_proxy), style = MaterialTheme.typography.headlineSmall)
+    Button(onClick = { call(withProxy = true) }, modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp)) {
+        Text(stringResource(R.string.call_with_proxy), textAlign = TextAlign.Center, style = MaterialTheme.typography.headlineSmall)
     }
     problem?.let {
         Text(stringResource(it), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.titleMedium)
     }
     Text(stringResource(R.string.audio_notice), style = MaterialTheme.typography.bodyMedium)
-    OutlinedButton(onClick = { call(withProxy = false) }, modifier = Modifier.fillMaxWidth().height(56.dp)) {
-        Text(stringResource(R.string.call_without_proxy))
+    OutlinedButton(onClick = { call(withProxy = false) }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+        Text(stringResource(R.string.call_without_proxy), textAlign = TextAlign.Center)
     }
     PracticeCard(
         onStart = {
@@ -127,7 +128,7 @@ private fun PracticeCard(onStart: () -> Unit) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.practice_title), style = MaterialTheme.typography.titleLarge)
             Text(stringResource(R.string.practice_detail))
-            FilledTonalButton(onClick = onStart, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+            FilledTonalButton(onClick = onStart, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
                 Text(stringResource(R.string.practice_start), style = MaterialTheme.typography.titleMedium)
             }
         }

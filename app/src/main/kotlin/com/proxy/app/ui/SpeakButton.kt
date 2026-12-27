@@ -3,7 +3,7 @@ package com.proxy.app.ui
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
@@ -66,7 +66,7 @@ fun SpeakButton(onUnderstood: (CallPlan) -> Unit) {
         }
     }
 
-    val size = Modifier.fillMaxWidth().height(64.dp)
+    val size = Modifier.fillMaxWidth().heightIn(min = 64.dp)
     when (speaking) {
         Speaking.NO -> FilledTonalButton(onClick = ::start, modifier = size) { Label(R.string.speak) }
         Speaking.RECORDING -> Button(

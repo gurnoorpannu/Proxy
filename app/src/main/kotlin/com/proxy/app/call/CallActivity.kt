@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -105,7 +105,7 @@ private fun CallScreen(call: CallSnapshot, controls: CallControls) {
 private fun IncomingButtons(controls: CallControls) {
     Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         EndButton(stringResource(R.string.decline), controls, Modifier.weight(1f))
-        Button(onClick = controls::answer, modifier = Modifier.weight(1f).height(64.dp)) { Text(stringResource(R.string.answer)) }
+        Button(onClick = controls::answer, modifier = Modifier.weight(1f).heightIn(min = 64.dp)) { Text(stringResource(R.string.answer)) }
     }
 }
 
@@ -114,7 +114,7 @@ private fun SimButtons(sims: List<SimChoice>, controls: CallControls) {
     sims.forEach { sim ->
         Button(
             onClick = { controls.chooseSim(sim.handle) },
-            modifier = Modifier.fillMaxWidth().height(64.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
         ) { Text(sim.label) }
     }
     EndButton(stringResource(R.string.cancel), controls, Modifier.fillMaxWidth())
@@ -157,7 +157,7 @@ private fun CallTimer(connectedAtMillis: Long) {
 private fun EndButton(label: String, controls: CallControls, modifier: Modifier) {
     Button(
         onClick = controls::end,
-        modifier = modifier.height(64.dp),
+        modifier = modifier.heightIn(min = 64.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = MaterialTheme.colorScheme.error,
             contentColor = MaterialTheme.colorScheme.onError,

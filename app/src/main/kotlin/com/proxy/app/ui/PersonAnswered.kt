@@ -4,7 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.proxy.app.R
@@ -46,17 +47,17 @@ fun PersonAnswered(agent: CallAgent, call: CallSnapshot) {
             }
             Button(
                 onClick = CallAgentService::userIsHere,
-                modifier = Modifier.fillMaxWidth().height(112.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 112.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = colors.onPrimary, contentColor = colors.primary),
-            ) { Text(stringResource(R.string.person_here), style = MaterialTheme.typography.headlineLarge) }
+            ) { Text(stringResource(R.string.person_here), textAlign = TextAlign.Center, style = MaterialTheme.typography.headlineLarge) }
             TextButton(
                 onClick = {
                     CallAgentService.userIsHere()
                     agent.handBack()
                 },
-                modifier = Modifier.fillMaxWidth().height(56.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
                 colors = ButtonDefaults.textButtonColors(contentColor = colors.onPrimary),
-            ) { Text(stringResource(R.string.hand_back), style = MaterialTheme.typography.titleMedium) }
+            ) { Text(stringResource(R.string.hand_back), textAlign = TextAlign.Center, style = MaterialTheme.typography.titleMedium) }
         }
     }
 }

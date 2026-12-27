@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -17,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.proxy.app.R
@@ -38,20 +40,20 @@ fun AgentPanel(agent: CallAgent, isMuted: Boolean) {
                 Text(words(it) + hint, color = MaterialTheme.colorScheme.error)
             }
             if (session.isPrivate) {
-                Button(onClick = agent::handBack, modifier = Modifier.fillMaxWidth().height(64.dp)) {
-                    Text(stringResource(R.string.private_done), style = MaterialTheme.typography.titleLarge)
+                Button(onClick = agent::handBack, modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp)) {
+                    Text(stringResource(R.string.private_done), textAlign = TextAlign.Center, style = MaterialTheme.typography.titleLarge)
                 }
             }
             if (session.isListening) {
                 if (isMuted) Text(stringResource(R.string.unmute_hint), color = MaterialTheme.colorScheme.error)
-                Button(onClick = agent::takeOver, modifier = Modifier.fillMaxWidth().height(64.dp)) {
-                    Text(stringResource(R.string.take_over), style = MaterialTheme.typography.titleLarge)
+                Button(onClick = agent::takeOver, modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp)) {
+                    Text(stringResource(R.string.take_over), textAlign = TextAlign.Center, style = MaterialTheme.typography.titleLarge)
                 }
             }
             if (session.state == CallState.HUMAN) {
                 SayFirst()
-                OutlinedButton(onClick = agent::handBack, modifier = Modifier.fillMaxWidth().height(64.dp)) {
-                    Text(stringResource(R.string.hand_back))
+                OutlinedButton(onClick = agent::handBack, modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp)) {
+                    Text(stringResource(R.string.hand_back), textAlign = TextAlign.Center)
                 }
             }
             if (view.partial.isNotEmpty()) Text(view.partial, color = MaterialTheme.colorScheme.secondary)
