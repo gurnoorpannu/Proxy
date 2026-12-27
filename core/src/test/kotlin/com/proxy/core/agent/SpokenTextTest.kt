@@ -27,6 +27,9 @@ class SpokenTextTest {
             "బ్యాలెన్స్ కోసం ఒకటి నొక్కండి, నెట్‌వర్క్ కోసం 2 నొక్కండి.",
         ).forEach { assertEquals(it, setOf(DtmfKey.ONE, DtmfKey.TWO), SpokenText.offeredKeys(it)) }
         assertEquals(emptySet<DtmfKey>(), SpokenText.offeredKeys("Get a new 4G plan"))
+        // Tamil and Kannada join "the" to the spoken number.
+        assertEquals(setOf(DtmfKey.ONE, DtmfKey.TWO), SpokenText.offeredKeys("இருப்புக்கு ஒன்றை அழுத்தவும். கடனுக்கு இரண்டை அழுத்தவும்."))
+        assertEquals(setOf(DtmfKey.ONE, DtmfKey.TWO), SpokenText.offeredKeys("ಬ್ಯಾಲೆನ್ಸ್‌ಗಾಗಿ ಒಂದನ್ನು ಒತ್ತಿ. ಸಾಲಕ್ಕಾಗಿ ಎರಡನ್ನು ಒತ್ತಿ."))
     }
 
     @Test
