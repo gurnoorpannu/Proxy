@@ -111,6 +111,27 @@ class CallAgentTest {
     }
 
     @Test
+    fun `sends no audio while the user gives private details`() = runTest {
+        val asksForOtp = Verdict(mapOf(LineKind.PRIVATE_DETAILS to 0.95))
+        val agent = agent(judge = { asksForOtp }) {
+            say(1_000, "Please say your OTP.")
+            awaitCancellation()
+        }
+        val run = launch { agent.run() }
+        advanceTimeBy(2_000)
+        assertFalse("the microphone is released", isListening)
+        assertEquals(listOf("needs user"), phone.alerts)
+        agent.press(DtmfKey.FOUR)
+        advanceTimeBy(30_000)
+        assertEquals("the key still reaches the call", listOf(DtmfKey.FOUR), phone.pressed)
+        assertFalse(isListening)
+        agent.handBack()
+        advanceTimeBy(100)
+        assertTrue(isListening)
+        run.cancel()
+    }
+
+    @Test
     fun `carries on with the menu after the user hands the call back`() = runTest {
         var connections = 0
         val agent = agent {
@@ -152,7 +173,10 @@ class CallAgentTest {
         run.cancel()
     }
 
-    private fun TestScope.agent(speech: suspend FlowCollector<SpeechEvent>.() -> Unit) = CallAgent(
+    private fun TestScope.agent(
+        judge: suspend (Question) -> Verdict = this@CallAgentTest.judge,
+        speech: suspend FlowCollector<SpeechEvent>.() -> Unit,
+    ) = CallAgent(
         goal = Goal("block my card", Language.ENGLISH),
         phone = phone,
         listen = {
@@ -200,7 +224,7 @@ class CallAgentTest {
             alerts += "person"
         }
 
-        override fun needsUser() {
+        override fun needsUser(reason: Reason) {
             alerts += "needs user"
         }
     }

@@ -142,6 +142,45 @@ class CallEngineTest {
     }
 
     @Test
+    fun `stops listening while the user gives private details`() {
+        call.hear("Please say or enter your OTP.", Verdict(kinds(LineKind.PRIVATE_DETAILS)))
+        assertEquals(CallAction.StopListening, call.actions[call.actions.lastIndex - 1])
+        assertEquals(CallAction.AskUser(Reason.PrivateDetails), call.actions.last())
+        call.pass(30_000)
+        assertEquals("Proxy did not listen", 0, call.session.proxyMillis)
+    }
+
+    @Test
+    fun `stops listening for private details even when it already needs the user`() {
+        call.hear("For loans press 1, for cards press 2.", menu(DtmfKey.TWO, 0.5))
+        call.pass(3_000)
+        call.hear("Please say or enter your OTP.", Verdict(kinds(LineKind.PRIVATE_DETAILS)))
+        assertEquals(Reason.PrivateDetails, call.session.needsUser)
+        assertTrue(CallAction.StopListening in call.actions)
+    }
+
+    @Test
+    fun `typing private details neither starts listening nor leaves the digits in the log`() {
+        call.hear("Please say or enter your OTP.", Verdict(kinds(LineKind.PRIVATE_DETAILS)))
+        val before = call.session.log
+        listOf(DtmfKey.FOUR, DtmfKey.SEVEN, DtmfKey.ONE).forEach { key -> call.send { CallEvent.UserPressed(key, it) } }
+        assertEquals(before, call.session.log)
+        assertEquals(Reason.PrivateDetails, call.session.needsUser)
+        assertEquals(1, call.actions.count { it == CallAction.StartListening })
+    }
+
+    @Test
+    fun `listens again when the user hands the call back after private details`() {
+        call.hear("Please say or enter your OTP.", Verdict(kinds(LineKind.PRIVATE_DETAILS)))
+        call.send { CallEvent.UserHandedBack(it) }
+        assertEquals(CallAction.StartListening, call.actions.last())
+        assertNull(call.session.needsUser)
+        call.hear("For balance press 1.", menu(DtmfKey.ONE, 0.9))
+        call.pass(3_000)
+        assertEquals(listOf(DtmfKey.ONE), call.pressed)
+    }
+
+    @Test
     fun `carries on after the user presses a key`() {
         call.hear("For loans press 1, for cards press 2.", menu(DtmfKey.TWO, 0.5))
         call.pass(3_000)
