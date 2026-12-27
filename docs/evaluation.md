@@ -118,7 +118,22 @@ Samsung Galaxy S24, Android 17, calling Jio on 199, 26 and 27 December 2026:
 | 3 | Pressed 3 for "my internet is slow", the right key. Then took noise for a person and missed the second menu. |
 | 4 | Pressed 3, then 1, 92% and 93% sure, both right. At the third menu it was not sure and asked the user, who took over. No person was reached. |
 | 5 | Pressed nothing. After 12 seconds it took the digits of a data balance for a menu and asked the user, who hung up after 33 seconds. |
+| 6 | Version 0.3.1. Pressed 3, 1 and 9, all right, 81%, 96% and 85% sure. Waited on hold and noticed the agent. |
 
 We have changed Proxy after each of these problems. Its text is in [eval/transcripts](../eval/transcripts), without the caller's account details. The balance in `jio-balance-first.txt` is made up.
 
-**Real call that reaches a person:** _to be added._
+### The call that reached a person
+
+Times are from the moment the call connected, as in Proxy's own log.
+
+| Time | What happened |
+| --- | --- |
+| 0:03 to 0:33 | Jio read out the data balance. Proxy waited. |
+| 1:23 | Pressed 3, for network and internet problems |
+| 2:03 | Pressed 1, for slow speed |
+| 2:41 | Pressed 9, for an advisor |
+| 2:57 | A recording asked the caller to stay on the line. Proxy kept waiting. |
+| 3:12 | The agent greeted the caller. Proxy vibrated and played the "please wait" line. |
+| 3:27 | The user stopped the alert, and hung up 2 seconds later. |
+
+This is one call to one helpline. The phone was not locked, so the locked-screen alert is still untested on a real call. The phone played the "please wait" line, but we do not know whether the agent heard it.

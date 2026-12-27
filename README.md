@@ -61,9 +61,9 @@ We wrote 24 helpline calls with their correct answers and committed them before 
 
 The mistake was a Hindi advert that asks "Did you know?". The 87 newer calls came with later fixes and languages, and some of them failed at first. The 111 calls cover all 11 languages. These are text simulations, which are easier than a noisy phone line. [Evaluation](docs/evaluation.md) covers the method and its limits.
 
-On a real call to Jio's 199 helpline from a Samsung Galaxy S24, Proxy pressed 3 for "my internet is slow", which was the right key. It then took noise for a person and missed the second menu. After that fix, a second call went through two menus by itself with 3 and 1, both right. At a third menu it was not sure and asked the user. We fixed that too. The next call failed after 12 seconds, because Proxy took the digits of a data balance for a menu. That is fixed as well, and we have not yet called again.
+On a real call to Jio's 199 helpline from a Samsung Galaxy S24, Proxy pressed 3 for "my internet is slow", which was the right key. It then took noise for a person and missed the second menu. After that fix, a second call went through two menus by itself with 3 and 1, both right. At a third menu it was not sure and asked the user. We fixed that too. The next call failed after 12 seconds, because Proxy took the digits of a data balance for a menu. That is fixed as well.
 
-**Real call with the fix:** _to be added._
+**Real call with the fixes, version 0.3.1.** On 27 December 2026 Proxy got through the whole call by itself. It pressed 3, 1 and 9, waited on hold, and noticed the Jio agent 3 minutes and 12 seconds after the call connected. This is one call to one helpline, and the phone was not locked. We do not know yet whether the agent heard the "please wait" line.
 
 ## Safety
 
