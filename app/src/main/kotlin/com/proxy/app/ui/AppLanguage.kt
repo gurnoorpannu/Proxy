@@ -4,7 +4,7 @@ import android.app.LocaleManager
 import android.os.Build
 import android.os.LocaleList
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -23,7 +23,7 @@ fun AppLanguage() {
     val context = LocalContext.current
     val current = languageOf(LocalConfiguration.current.locales[0])
     Text(stringResource(R.string.setup_language), style = MaterialTheme.typography.titleMedium)
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Language.entries.forEach {
             FilterChip(
                 selected = it == current,

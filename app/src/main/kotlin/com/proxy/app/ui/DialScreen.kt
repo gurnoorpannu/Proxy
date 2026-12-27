@@ -2,7 +2,7 @@ package com.proxy.app.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -92,7 +92,7 @@ fun DialScreen(number: String, onNumberChange: (String) -> Unit) {
         },
     )
     Text(stringResource(R.string.call_language), style = MaterialTheme.typography.titleMedium)
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Language.entries.forEach {
             FilterChip(
                 selected = language == it,
