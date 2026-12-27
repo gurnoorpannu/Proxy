@@ -28,7 +28,8 @@ class PrismJudgeTest {
     )
     private val answer = """{"model":"sarvam-prism","answers":{
         "kind":{"type":"choice","choice":"menu","confidence":0.9,"probabilities":{"menu":0.92,"hold":0.05,"human":0.03}},
-        "key":{"type":"choice","choice":"press_2","confidence":0.5,"probabilities":{"press_1":0.1,"press_2":0.85,"wait":0.03,"none_fit":0.02}}
+        "key":{"type":"choice","choice":"press_2","confidence":0.5,"probabilities":{"press_1":0.1,"press_2":0.85,"wait":0.03,"none_fit":0.02}},
+        "person":{"type":"choice","choice":"none_fit","confidence":0.5,"probabilities":{"press_1":0.04,"press_2":0.06,"none_fit":0.9}}
         },"usage":{"input_tokens":300,"output_tokens":0}}"""
 
     @Before
@@ -48,6 +49,7 @@ class PrismJudgeTest {
         assertEquals(0.92, verdict.chanceOf(LineKind.MENU), 0.0)
         assertEquals(KeyOption.Press(DtmfKey.TWO), verdict.bestKey?.key)
         assertEquals(0.85, verdict.bestKey?.value)
+        assertEquals(KeyOption.NoneFit, verdict.bestPersonKey?.key)
     }
 
     @Test
@@ -62,6 +64,8 @@ class PrismJudgeTest {
         assertEquals("For balance press 1. To block a card press 2.", json["state"]!!.jsonObject["options_so_far"]!!.jsonPrimitive.content)
         val options = json["questions"]!!.jsonObject["key"]!!.jsonObject["criteria"]!!.jsonObject.keys
         assertEquals(setOf("press_1", "press_2", "wait", "none_fit"), options)
+        val people = json["questions"]!!.jsonObject["person"]!!.jsonObject["criteria"]!!.jsonObject.keys
+        assertEquals(setOf("press_1", "press_2", "none_fit"), people)
     }
 
     @Test

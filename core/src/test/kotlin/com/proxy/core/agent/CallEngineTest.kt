@@ -56,6 +56,42 @@ class CallEngineTest {
     }
 
     @Test
+    fun `asks for a person when no option clearly fits`() {
+        val unsure = mapOf<KeyOption, Double>(KeyOption.Press(DtmfKey.NINE) to 0.43, KeyOption.Press(DtmfKey.ZERO) to 0.4)
+        for (keys in listOf<Map<KeyOption, Double>>(unsure, mapOf(KeyOption.NoneFit to 0.9))) {
+            val call = Call()
+            call.hear(
+                "To hear this again press 0, to talk to our advisor press 9.",
+                Verdict(kinds(LineKind.MENU), keys, personKeys = mapOf(KeyOption.Press(DtmfKey.NINE) to 0.9)),
+            )
+            call.pass(3_000)
+            assertEquals(listOf(DtmfKey.NINE), call.pressed)
+            assertNull(call.session.needsUser)
+        }
+    }
+
+    @Test
+    fun `an option that fits comes before a person`() {
+        val fits = menu(DtmfKey.TWO, 0.9).copy(personKeys = mapOf(KeyOption.Press(DtmfKey.NINE) to 0.95))
+        call.hear("To block your card press 2, to talk to our advisor press 9.", fits)
+        call.pass(3_000)
+        assertEquals(listOf(DtmfKey.TWO), call.pressed)
+    }
+
+    @Test
+    fun `asks the user when it is not clear which key leads to a person`() {
+        val unclear = menu(DtmfKey.TWO, 0.4).copy(personKeys = mapOf(KeyOption.Press(DtmfKey.NINE) to 0.6))
+        val nobody = menu(DtmfKey.TWO, 0.4).copy(personKeys = mapOf(KeyOption.NoneFit to 0.95))
+        for (verdict in listOf(unclear, nobody)) {
+            val call = Call()
+            call.hear("For loans press 2, for partners press 9.", verdict)
+            call.pass(3_000)
+            assertEquals(emptyList<DtmfKey>(), call.pressed)
+            assertEquals(CallState.NEEDS_USER, call.state)
+        }
+    }
+
+    @Test
     fun `an introduction without keys is not a problem`() {
         call.hear("Welcome to customer care, please listen carefully.", Verdict(kinds(LineKind.MENU)))
         call.pass(3_000)

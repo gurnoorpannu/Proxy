@@ -38,8 +38,9 @@ private suspend fun replay(prism: PrismJudge, lines: List<String>, goal: Goal): 
                 is CallAction.Ask -> {
                     val verdict = prism.judge(action.question)
                     val keys = verdict.keys.entries.sortedByDescending { it.value }.take(3)
+                    val person = verdict.bestPersonKey?.let { "; person: ${it.key} ${"%.2f".format(it.value)}" }.orEmpty()
                     appendLine("  ${verdict.kind} ${"%.2f".format(verdict.chanceOf(verdict.kind))}  " +
-                        keys.joinToString { "${it.key} ${"%.2f".format(it.value)}" } + "  | ${action.question.lines.last().take(50)}")
+                        keys.joinToString { "${it.key} ${"%.2f".format(it.value)}" } + person + "  | ${action.question.lines.last().take(50)}")
                     send(CallEvent.Judged(action.question.id, verdict, now))
                 }
                 is CallAction.Press -> appendLine("  >>> KEY ${action.key.char}")

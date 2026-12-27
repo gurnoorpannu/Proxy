@@ -66,6 +66,15 @@ class PrismJudge(
                             NONE to "No option in the menu leads to what the caller needs now",
                         ),
                 )
+                // Without the reminder Prism takes 0 for an operator, even where 0 repeats the menu.
+                choice(
+                    PERSON,
+                    "options_so_far is a phone menu. Which option does it offer for talking to a person? " +
+                        "Go by the words next to each key, not by what a key usually does.",
+                    question.keys.associate {
+                        it.id to "The menu says to press ${it.spoken} to talk to a person, such as an agent, advisor or officer"
+                    } + (NONE to "The menu offers no person, only recorded services, hearing it again, or going back to a menu"),
+                )
             }
         }
     }
@@ -87,9 +96,11 @@ class PrismJudge(
         val allKinds = if (asked == null) kinds else kinds.mapValues { (kind, chance) ->
             chance * (if (kind == LineKind.HUMAN) 1 - asked - warned else 1 - asked).coerceAtLeast(0.0)
         } + (LineKind.PRIVATE_DETAILS to asked)
-        val keys = answers.probabilities(KEY).mapNotNull { (id, chance) -> optionsById[id]?.let { it to chance } }.toMap()
-        return Verdict(allKinds, keys)
+        return Verdict(allKinds, keys = answers.options(KEY), personKeys = answers.options(PERSON))
     }
+
+    private fun JsonObject?.options(question: String): Map<KeyOption, Double> =
+        probabilities(question).mapNotNull { (id, chance) -> optionsById[id]?.let { it to chance } }.toMap()
 
     private fun JsonObject?.probabilities(question: String): Map<String, Double> {
         val answer = this?.get(question) as? JsonObject
@@ -103,6 +114,7 @@ class PrismJudge(
         const val MAX_RETRIES = 4
         const val KIND = "kind"
         const val KEY = "key"
+        const val PERSON = "person"
         const val MENTION = "mention"
         const val PRIVATE = "private_details"
         const val GIVE_NOW = "give_it_now"

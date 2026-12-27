@@ -22,10 +22,18 @@ data class Question(
     val holdMessage: String? = null,
 )
 
-/** Probabilities from 0 to 1. [keys] is empty when the question offered none. */
-data class Verdict(val kinds: Map<LineKind, Double>, val keys: Map<KeyOption, Double> = emptyMap()) {
+/**
+ * Probabilities from 0 to 1. [keys] says which option fits the request, and [personKeys] which one leads to a person.
+ * Both are empty when the question offered no key.
+ */
+data class Verdict(
+    val kinds: Map<LineKind, Double>,
+    val keys: Map<KeyOption, Double> = emptyMap(),
+    val personKeys: Map<KeyOption, Double> = emptyMap(),
+) {
     val kind: LineKind get() = kinds.maxBy { it.value }.key
     val bestKey: Map.Entry<KeyOption, Double>? get() = keys.maxByOrNull { it.value }
+    val bestPersonKey: Map.Entry<KeyOption, Double>? get() = personKeys.maxByOrNull { it.value }
 
     fun chanceOf(kind: LineKind): Double = kinds[kind] ?: 0.0
 }

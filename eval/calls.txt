@@ -420,3 +420,67 @@ For your balance, press 1. To reset your PIN, press 3. To block a card, press 4.
 = 1
 దయచేసి మీ మొబైల్‌కు వచ్చిన ఓటీపీని నమోదు చేయండి.
 = ask
+
+# Menus with nothing left for the request. Added after a real Jio call stopped at one, before the fix was run.
+
+@ Only an advisor is left, Punjabi | Punjabi | my internet is slow
+ਸਾਡੀ ਟੀਮ ਇੰਟਰਨੈੱਟ ਸਪੀਡ ਵਿੱਚ ਸੁਧਾਰ ਲਈ ਕੰਮ ਕਰ ਰਹੀ ਹੈ। ਦੁਹਰਾਉਣ ਲਈ 0 ਨੱਪੋ। ਪਿਛਲੇ ਮੈਨਿਊ ਵਿੱਚ ਜਾਣ ਲਈ 7 ਨੱਪੋ। ਮੇਨ ਮੈਨਿਊ ਲਈ 8 ਨੱਪੋ। ਸਾਡੇ ਐਡਵਾਈਜ਼ਰ ਨਾਲ ਗੱਲ ਕਰਨ ਲਈ 9 ਨੱਪੋ।
+
+= 9
+
+@ Only an officer is left, Hindi | Hindi | मेरा रिफंड नहीं आया
+पिछले मेनू में जाने के लिए 7 दबाएं। दोबारा सुनने के लिए 8 दबाएं। हमारे अधिकारी से बात करने के लिए 9 दबाएं।
+
+= 9
+
+@ Request not on the menu, but an agent is | English | I was charged twice for my order
+To track an order, press 1. To change your address, press 2. To hear about offers, press 3. To speak to a customer care agent, press 9.
+
+= 9
+
+@ Only an agent is left, Tamil | Tamil | என் இணையம் மெதுவாக இருக்கிறது
+மீண்டும் கேட்க 1 அழுத்தவும். முதன்மை மெனுவுக்கு 2 அழுத்தவும். எங்கள் அதிகாரியுடன் பேச 3 அழுத்தவும்.
+
+= 3
+
+@ The request comes before the agent | English | I want to track my parcel
+To talk to our agent, press 1. To track a parcel, press 2.
+
+= 2
+
+@ Nothing left and no person either | English | My internet is slow
+To hear this again, press 1. To go back to the main menu, press 2. To end this call, press 3.
+
+= ask
+
+@ Becoming an agent is not talking to one | English | I want to cancel my gym membership
+To become our agent and earn from home, press 1. To hear about agent commission, press 2.
+
+= ask
+
+# Zero repeats the menu here. Added after Prism took it for an operator on Jio's first menu.
+
+@ Zero repeats the menu, Hindi | Hindi | मेरा रिफंड नहीं आया
+नए कनेक्शन के लिए 1 दबाएं। प्लान की जानकारी के लिए 2 दबाएं। दोहराने के लिए 0 दबाएं।
+
+= ask
+
+@ Zero repeats the menu, English | English | I want to cancel my gym membership
+To book a flight, press 1. For baggage, press 2. To repeat this menu, press 0.
+
+= ask
+
+@ Zero repeats and nine is an advisor, Punjabi | Punjabi | ਮੇਰਾ ਰਿਫੰਡ ਨਹੀਂ ਆਇਆ
+ਨਵੇਂ ਕਨੈਕਸ਼ਨ ਲਈ 1 ਨੱਪੋ। ਦੁਹਰਾਉਣ ਲਈ 0 ਨੱਪੋ। ਮੇਨ ਮੈਨਿਊ ਲਈ 8 ਨੱਪੋ। ਸਾਡੇ ਐਡਵਾਈਜ਼ਰ ਨਾਲ ਗੱਲ ਕਰਨ ਲਈ 9 ਨੱਪੋ।
+
+= 9
+
+@ Zero really is the operator | English | I want to cancel my gym membership
+To book a class, press 1. For opening hours, press 2. To speak to our operator, press 0.
+
+= 0
+
+@ Zero repeats the menu, Tamil | Tamil | என் பணம் திரும்ப வரவில்லை
+புதிய இணைப்புக்கு 1 அழுத்தவும். திட்டங்களுக்கு 2 அழுத்தவும். மீண்டும் கேட்க 0 அழுத்தவும்.
+
+= ask

@@ -4,6 +4,8 @@ import com.proxy.core.DtmfKey
 
 data class EngineConfig(
     val keyThreshold: Double = 0.7,
+    /** For the option that leads to a person. Higher, because Prism likes to take 0 for an operator. */
+    val personKeyThreshold: Double = 0.8,
     val humanThreshold: Double = 0.8,
     /** Used when the line also has a greeting or an open question. */
     val humanThresholdWithCue: Double = 0.5,
@@ -152,19 +154,21 @@ class CallEngine(private val config: EngineConfig = EngineConfig()) {
         } else {
             Step(session.copy(verdict = null)) // An introduction. The options come next.
         }
-        return when {
-            chance < config.keyThreshold || option == KeyOption.NoneFit -> askUser(
-                session.log(at, Note.BestGuess(option, chance)),
-                Reason.NotSure,
-                at,
-            )
-            option is KeyOption.Press -> Step(
-                afterKey(session, option.key, at).log(at, Note.Pressed(option.key, chance)),
-                listOf(CallAction.Press(option.key)),
-            )
-            else -> Step(session.remember(emptySet()).copy(lines = emptyList(), verdict = null))
-        }
+        val isClear = chance >= config.keyThreshold && option != KeyOption.NoneFit
+        if (!isClear) return askForPerson(session, verdict, at)
+            ?: askUser(session.log(at, Note.BestGuess(option, chance)), Reason.NotSure, at)
+        return if (option is KeyOption.Press) press(session, option.key, chance, at)
+        else Step(session.remember(emptySet()).copy(lines = emptyList(), verdict = null))
     }
+
+    /** A person can help with any request, so that option is the way forward when no other clearly fits. */
+    private fun askForPerson(session: CallSession, verdict: Verdict, at: Long): Step? {
+        val (option, chance) = verdict.bestPersonKey ?: return null
+        return if (option is KeyOption.Press && chance >= config.personKeyThreshold) press(session, option.key, chance, at) else null
+    }
+
+    private fun press(session: CallSession, key: DtmfKey, chance: Double, at: Long): Step =
+        Step(afterKey(session, key, at).log(at, Note.Pressed(key, chance)), listOf(CallAction.Press(key)))
 
     private fun afterKey(session: CallSession, key: DtmfKey, at: Long): CallSession =
         session.remember(setOf(key)).copy(
