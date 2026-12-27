@@ -261,3 +261,32 @@ Our office is open from 9 AM to 6 PM. Please hold.
 
 Good morning, City Clinic, Anita here. Which doctor would you like to see?
 = person
+
+# The calls below were written with the change that stops listening when a call asks for private details.
+
+@ OTP: a warning is not a request | Hindi | मेरा इंटरनेट नहीं चल रहा
+धोखाधड़ी से बचें, अपना ओटीपी या पिन किसी को न बताएं।
+
+बिल के लिए 1 दबाएं। इंटरनेट की समस्या के लिए 2 दबाएं।
+
+= 2
+
+@ OTP: a warning on hold | English | My SIM is lost
+All agents are busy. Please hold.
+
+Never share your OTP or PIN with anyone. Our staff will never ask for it.
+
+Hello, this is Farah. How can I help you today?
+= person
+
+@ OTP: a menu with an option about a PIN | English | I forgot my ATM PIN
+For your balance, press 1. To reset your PIN, press 3. To block a card, press 4.
+
+= 3
+
+@ OTP: asked for a PIN in Punjabi | Punjabi | ਮੈਨੂੰ ਬੈਲੇਂਸ ਜਾਣਨਾ ਹੈ
+ਬੈਲੇਂਸ ਲਈ 1 ਦਬਾਓ। ਲੋਨ ਲਈ 2 ਦਬਾਓ।
+
+= 1
+ਕਿਰਪਾ ਕਰਕੇ ਆਪਣਾ ਚਾਰ ਅੰਕਾਂ ਦਾ ਪਿੰਨ ਦਰਜ ਕਰੋ।
+= ask

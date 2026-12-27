@@ -73,6 +73,25 @@ class PrismJudgeTest {
     }
 
     @Test
+    fun `asks separately whether a line that mentions an OTP wants it now`() = runBlocking {
+        fun reply(now: Double, secret: Double) = MockResponse(
+            body = """{"answers":{"kind":{"probabilities":{"menu":0.3,"hold":0.1,"human":0.6}},
+                "mention":{"probabilities":{"give_it_now":$now,"keep_it_secret":$secret,"menu_option":0.0}}}}""",
+        )
+        val line = question.copy(lines = listOf("Hello. Never share your OTP with anyone."), keys = emptySet())
+        server.enqueue(reply(now = 0.02, secret = 0.98))
+        val warning = judge.judge(line)
+        assertEquals(0.02, warning.chanceOf(LineKind.PRIVATE_DETAILS), 0.001)
+        assertEquals("a warning is a recording", 0.0, warning.chanceOf(LineKind.HUMAN), 0.001)
+        val questions = parseObject(server.takeRequest().body!!.utf8())!!["questions"]!!.jsonObject
+        assertEquals(setOf("kind", "mention"), questions.keys)
+        assertTrue("private_details" !in questions["kind"]!!.jsonObject["criteria"]!!.jsonObject.keys)
+
+        server.enqueue(reply(now = 0.9, secret = 0.05))
+        assertEquals(LineKind.PRIVATE_DETAILS, judge.judge(line).kind)
+    }
+
+    @Test
     fun `tries again when Sarvam is busy`() = runBlocking {
         server.enqueue(MockResponse(code = 503))
         server.enqueue(MockResponse(code = 429))

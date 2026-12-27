@@ -45,7 +45,16 @@ class PrismJudge(
             if (question.keys.isNotEmpty()) put("options_so_far", SpokenText.menuRows(question.lines))
         }
         putJsonObject("questions") {
-            choice(KIND, "An automated caller is on a customer care phone line. What is latest_line?", kindOptions)
+            val mentionsPrivateDetails = SpokenText.mentionsPrivateDetails(question.lines.last())
+            choice(
+                KIND,
+                "An automated caller is on a customer care phone line. What is latest_line?",
+                if (mentionsPrivateDetails) kindOptions - PRIVATE else kindOptions,
+            )
+            // Helplines also warn callers never to share an OTP, and offer a new PIN. Asked together, Prism mixes them up.
+            if (mentionsPrivateDetails) {
+                choice(MENTION, "latest_line mentions an OTP, PIN, password or card. What does it tell the caller?", mentionOptions)
+            }
             if (question.keys.isNotEmpty()) {
                 choice(
                     KEY,
@@ -72,8 +81,14 @@ class PrismJudge(
         val answers = parseObject(body)?.get("answers") as? JsonObject
         val kinds = answers.probabilities(KIND).mapNotNull { (id, chance) -> kindsById[id]?.let { it to chance } }.toMap()
         if (kinds.isEmpty()) throw IOException("Sarvam Prism sent a reply Proxy could not read.")
+        val mention = answers.probabilities(MENTION)
+        val asked = mention[GIVE_NOW]
+        val warned = mention[KEEP_SECRET] ?: 0.0
+        val allKinds = if (asked == null) kinds else kinds.mapValues { (kind, chance) ->
+            chance * (if (kind == LineKind.HUMAN) 1 - asked - warned else 1 - asked).coerceAtLeast(0.0)
+        } + (LineKind.PRIVATE_DETAILS to asked)
         val keys = answers.probabilities(KEY).mapNotNull { (id, chance) -> optionsById[id]?.let { it to chance } }.toMap()
-        return Verdict(kinds, keys)
+        return Verdict(allKinds, keys)
     }
 
     private fun JsonObject?.probabilities(question: String): Map<String, Double> {
@@ -88,6 +103,10 @@ class PrismJudge(
         const val MAX_RETRIES = 4
         const val KIND = "kind"
         const val KEY = "key"
+        const val MENTION = "mention"
+        const val PRIVATE = "private_details"
+        const val GIVE_NOW = "give_it_now"
+        const val KEEP_SECRET = "keep_it_secret"
         const val WAIT = "wait"
         const val NONE = "none_fit"
         val retryable = setOf(429, 502, 503)
@@ -96,14 +115,19 @@ class PrismJudge(
             "menu" to "A recording that welcomes the caller, offers options, or says which key to press",
             "hold" to "A recording that asks the caller to wait, says agents are busy, or plays an advert or announcement",
             "human" to "A live person speaking to the caller, such as an agent greeting them, giving a name or asking a question",
-            "private_details" to "The caller is asked to enter or say an OTP, PIN, CVV, password, card number or account number",
+            PRIVATE to "The caller is asked to enter or say an OTP, PIN, CVV, password, card number or account number",
             "ending" to "The call is about to end, such as a goodbye or a message to call back later",
+        )
+        val mentionOptions = mapOf(
+            GIVE_NOW to "To give their own OTP, PIN, CVV, password, card number or account number now, by typing or saying it",
+            KEEP_SECRET to "Never to share it with anyone, or that staff never ask for it",
+            "menu_option" to "Which key to press for a service, such as changing a PIN or reporting a missing OTP",
         )
         val kindsById = mapOf(
             "menu" to LineKind.MENU,
             "hold" to LineKind.HOLD,
             "human" to LineKind.HUMAN,
-            "private_details" to LineKind.PRIVATE_DETAILS,
+            PRIVATE to LineKind.PRIVATE_DETAILS,
             "ending" to LineKind.ENDING,
         )
 
