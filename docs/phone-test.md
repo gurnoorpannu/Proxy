@@ -24,7 +24,7 @@ A five-minute call costs about 2.50 rupees of Sarvam credit.
 
 6. Tap **Say it instead**, say that your internet is slow, then tap **I am done speaking**. Check the text.
 7. Choose ਪੰਜਾਬੀ, turn the call volume to maximum and tap **Call with Proxy**. Stay silent and press nothing.
-8. It should press 3, then 1.
+8. It should press 3, then 1, then 9 for an advisor.
 9. Lock the phone while it waits.
 10. When the alert comes, tap **I am here**. Ask the person whether they heard a voice asking them to wait. Then say you called by mistake, thank them and hang up.
 

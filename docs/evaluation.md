@@ -53,6 +53,19 @@ To test sound as well as text, Bulbul spoke every line of these 16 calls and Saa
 
 We also had Bulbul speak the "please wait" sentence in all 11 languages and gave the sound to Saaras. Saaras named the right language each time and wrote the same sentence, apart from punctuation, spelling and "1" for "one".
 
+### When nothing fits the request
+
+On a real call Jio's third menu offered only repeat, go back, main menu and an advisor. Proxy gave the advisor 43% and asked the user. It now presses the option for a person when no other option clearly fits.
+
+We wrote 7 calls for this before the fix. The old version passed 6 and failed a Tamil one, and the new version passed all 7. The text of the real call showed a new mistake: on Jio's first menu, "recharge problem" made Proxy press 0, which only repeats the menu. Prism took 0 for an operator, as on many helplines. We added 5 calls where 0 repeats the menu or really is the operator.
+
+| Version | The 12 new calls | Text of the real call |
+| --- | --- | --- |
+| First version of the rule | 11 of 12, one wrong key | 3, 1, 9. "Recharge problem" pressed 0, which is wrong. |
+| Prism told to go by the words next to each key, and 80% needed | 12 of 12 | 3, 1, 9. "Recharge problem" asks the user. |
+
+All 64 calls then had no mistake: 49 of 49 keys, 18 of 18 times it should ask, 27 of 27 people, no false alarms.
+
 Run it again:
 
 ```bash
@@ -67,17 +80,18 @@ Run it again:
 
 - The scripted lines are clean text. A real call adds noise, cut words and transcription mistakes.
 - We wrote the calls ourselves, so they reflect the problems we thought of.
-- 52 calls are few. No mistakes in 52 calls does not mean no mistakes on real ones.
+- 64 calls are few. No mistakes in 64 calls does not mean no mistakes on real ones.
 
 ## Real calls
 
-Samsung Galaxy S24, Android 17, calling Jio on 199, 26 December 2026:
+Samsung Galaxy S24, Android 17, calling Jio on 199, 26 and 27 December 2026:
 
 | Call | What happened |
 | --- | --- |
 | 1 and 2 | Heard the whole Punjabi menu but pressed nothing. For "recharge problem" Proxy was not sure and asked the user. |
 | 3 | Pressed 3 for "my internet is slow", the right key. Then took noise for a person and missed the second menu. |
+| 4 | Pressed 3, then 1, 92% and 93% sure, both right. At the third menu it was not sure and asked the user, who took over. No person was reached. |
 
-We have fixed both problems since.
+We have changed Proxy after each of these problems. Its text is in [eval/transcripts](../eval/transcripts), without the caller's account details.
 
-**Real call with both fixes:** _to be added._
+**Real call that reaches a person:** _to be added._

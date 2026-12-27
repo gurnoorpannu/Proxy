@@ -4,7 +4,7 @@ Android app that calls a helpline from the user's own phone, presses through the
 
 ## Status
 
-Milestone 0 passed on a real phone. Milestone 1 pressed the right key by itself on a real call. The second menu failed and is fixed, waiting for a retest. Milestone 2 is built and checked on the emulator. On the phone only the practice call has been run. Milestone 3 lacks a real-call video and a published APK. Next real call: `docs/phone-test.md`.
+Milestone 0 passed on a real phone. Milestone 1 pressed the right key by itself on a real call. On 27 December it got through two real menus with 3 and 1. The third menu is fixed, waiting for a retest. Milestone 2 is built and checked on the emulator. On the phone only the practice call has been run. Milestone 3 lacks a real-call video and a published APK. Next real call: `docs/phone-test.md`.
 
 Added 27 December 2026, emulator and real Sarvam, not a phone:
 
@@ -31,7 +31,8 @@ Milestone 1 evidence so far, 26 December 2026:
 
 Real phone results, Samsung Galaxy S24 (SM-S921E), Android 17, 26 December 2026:
 
-- Confirmed by the user, 27 December 2026, version 0.2.0: the practice call went well on the phone. It places no phone call, so the second Jio menu, the locked-screen alert and the "please wait" line still need a real call.
+- Confirmed by the user, 27 December 2026, version 0.2.0: the practice call went well on the phone. It places no phone call, so the locked-screen alert and the "please wait" line still need a real call.
+- Read from the app's log, fourth call to Jio 199, 27 December 2026: pressed 3 (92%) and 1 (93%), both right. The third menu had only repeat, back, main menu and an advisor on 9. Proxy gave 9 43% and asked the user, who took over. Now, when no option clearly fits, Proxy presses the one for a person at 80% or more. Replaying that call gives 3, 1, 9. Not yet retested on the phone.
 - Confirmed by the user: speech recorded during a call on loudspeaker is clear.
 - Measured: muting the call turned the recording into exact zeros. Proxy must listen unmuted.
 - Confirmed by the user: pressing 1 on Jio's 199 menu switched it to Punjabi.
@@ -81,6 +82,7 @@ export JAVA_HOME=/opt/homebrew/opt/openjdk@17
 - Prism needs the last hold message to tell an advert from a person. `Question.holdMessage` carries it.
 - App text lives in `values` and ten `values-xx` folders. Change all of them together.
 - A new language needs `Language`, `speakers`, `PleaseWaitLine`, `Languages.kt`, `locales_config.xml`, `values-xx` and the word lists in `SpokenText`. Odia is `od-IN` for Sarvam and `or` for Android.
+- Prism takes 0 for an operator even where 0 repeats the menu. The person question tells it to go by the words. Keep the zero calls in `eval/calls.txt`.
 - Prism gets a separate question for private details. Putting it in the main question caused a false alarm on an advert.
 - AOSP `AudioPolicyService::updateUidStates_l` silences capture during a call unless the app has an enabled accessibility service, is top or in a foreground service, and records with `VOICE_RECOGNITION`. Read in `main` and Android 14 to 16. Phone makers can change it.
 - On the Android 17 emulator, capture during a call was allowed with the accessibility service on and silenced with it off. Muting the call gave exact zeros there, so assume that listening needs an unmuted call.

@@ -16,7 +16,7 @@ These screenshots come from an Android emulator. The middle one shows the practi
 
 1. You type the helpline number, then say or type what you need in English or one of 10 Indian languages.
 2. Proxy places the call on loudspeaker and writes down the menu as it plays.
-3. When the menu pauses, Proxy presses the key that fits your request. If it is less than 70% sure, it asks you.
+3. When the menu pauses, Proxy presses the key that fits your request. If nothing clearly fits, it presses the option for talking to a person. If there is none, it asks you.
 4. Proxy waits through hold messages and adverts. You can put the phone down.
 5. When a person speaks, Proxy stops listening, vibrates and fills the screen with an alert. It also plays one sentence asking the person to wait.
 6. You tap **I am here** and talk. The alert screen suggests a first sentence.
@@ -52,16 +52,16 @@ Tap **Start practice call** on the **Call** tab. Proxy runs a made-up helpline w
 
 We wrote 24 helpline calls with their correct answers and committed them before the first run. Prism then judged each line, using the same decision code as the app.
 
-| | First run, 24 calls | Now, 52 calls |
+| | First run, 24 calls | Now, 64 calls |
 | --- | --- | --- |
-| Calls with no mistake | 23 | 52 |
-| Right keys | 21 of 21 | 42 of 42 |
+| Calls with no mistake | 23 | 64 |
+| Right keys | 21 of 21 | 49 of 49 |
 | People noticed | 10 of 10 | 27 of 27 |
 | Recordings taken for a person | 1 | 0 |
 
-The mistake was a Hindi advert that asks "Did you know?". The 28 newer calls came with later fixes and languages, and some of them failed at first. The 52 calls cover all 11 languages. These are text simulations, which are easier than a noisy phone line. [Evaluation](docs/evaluation.md) covers the method and its limits.
+The mistake was a Hindi advert that asks "Did you know?". The 40 newer calls came with later fixes and languages, and some of them failed at first. The 64 calls cover all 11 languages. These are text simulations, which are easier than a noisy phone line. [Evaluation](docs/evaluation.md) covers the method and its limits.
 
-On a real call to Jio's 199 helpline from a Samsung Galaxy S24, Proxy pressed 3 for "my internet is slow", which was the right key. It then took noise for a person and missed the second menu. We fixed that.
+On a real call to Jio's 199 helpline from a Samsung Galaxy S24, Proxy pressed 3 for "my internet is slow", which was the right key. It then took noise for a person and missed the second menu. After that fix, a second call went through two menus by itself with 3 and 1, both right. At a third menu it was not sure and asked the user. We fixed that too, and have not yet called again.
 
 **Real call with the fix:** _to be added._
 
