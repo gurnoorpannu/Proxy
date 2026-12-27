@@ -34,6 +34,14 @@ class BulbulVoice(
             Language.HINDI to "kavya_hi_conversational",
             Language.ENGLISH to "simran_en_customer",
             Language.PUNJABI to "anand_pa_conversation",
+            Language.BENGALI to "roopa_bn_conversational",
+            Language.GUJARATI to "pooja_gu_customer",
+            Language.KANNADA to "sahana_kn_customer",
+            Language.MALAYALAM to "sreejith_ml_customer",
+            Language.MARATHI to "ishita_mr_conversational",
+            Language.ODIA to "snigdha_or_customer",
+            Language.TAMIL to "nila_ta_customer",
+            Language.TELUGU to "bindu_te_customer",
         )
     }
 }
