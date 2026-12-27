@@ -19,6 +19,7 @@ sealed interface Reason {
     data object SameMenuAgain : Reason
     data object NothingLeftToTry : Reason
     data object NotSure : Reason
+    data object CostsMoney : Reason
     data class Trouble(val message: String) : Reason
 }
 

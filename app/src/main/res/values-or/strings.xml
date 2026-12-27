@@ -67,6 +67,7 @@
     <string name="reason_same_menu">ସେହି ସମାନ ମେନୁ ବାରମ୍ବାର ଆସୁଛି।</string>
     <string name="reason_nothing_left">ସେହି ସମାନ ମେନୁ ପୁଣି ଆସିଲା, ଏବଂ Proxy ଏଥିରେ ଥିବା ସବୁ ବିକଳ୍ପ ଚେଷ୍ଟା କରିସାରିଛି।</string>
     <string name="reason_not_sure">ଆପଣଙ୍କ ଅନୁରୋଧ ପାଇଁ କେଉଁ key ଠିକ୍ ହେବ, ସେ ବିଷୟରେ Proxy ନିଶ୍ଚିତ ନୁହେଁ।</string>
+    <string name="reason_costs_money">ଏଠାରେ ଜଣେ ବ୍ୟକ୍ତିଙ୍କ ସହ କଥା ହେବା ପାଇଁ ଟଙ୍କା ଲାଗିପାରେ। ରାଜି ଥିଲେ key ଦବାନ୍ତୁ।</string>
     <string name="note_connected">କନେକ୍ଟେଡ୍</string>
     <string name="note_heard">ଶୁଣିଲି: %1$s</string>
     <string name="note_pressed">%1$s ଦବାଇଲି, %2$d%% ନିଶ୍ଚିତ</string>

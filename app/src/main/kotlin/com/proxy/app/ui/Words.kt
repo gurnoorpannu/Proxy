@@ -32,6 +32,7 @@ fun words(reason: Reason): String = when (reason) {
     Reason.SameMenuAgain -> stringResource(R.string.reason_same_menu)
     Reason.NothingLeftToTry -> stringResource(R.string.reason_nothing_left)
     Reason.NotSure -> stringResource(R.string.reason_not_sure)
+    Reason.CostsMoney -> stringResource(R.string.reason_costs_money)
     is Reason.Trouble -> reason.message
 }
 

@@ -69,11 +69,22 @@ class PrismJudge(
                 // Without the reminder Prism takes 0 for an operator, even where 0 repeats the menu.
                 choice(
                     PERSON,
-                    "options_so_far is a phone menu. Which option does it offer for talking to a person? " +
+                    "options_so_far is a phone menu. Which option does it offer for talking to a person about caller_wants? " +
                         "Go by the words next to each key, not by what a key usually does.",
                     question.keys.associate {
                         it.id to "The menu says to press ${it.spoken} to talk to a person, such as an agent, advisor or officer"
-                    } + (NONE to "The menu offers no person, only recorded services, hearing it again, or going back to a menu"),
+                    } + mapOf(
+                        OTHER_DESK to "The only person in the menu is for another matter, such as jobs, sales or fraud",
+                        NONE to "The menu offers no person, only recorded services, hearing it again, or going back to a menu",
+                    ),
+                )
+                choice(
+                    COST,
+                    "options_so_far is a phone menu. Does it say that the caller pays for talking to a person?",
+                    mapOf(
+                        PAID to "It names a charge for the call or for talking to a person, such as a price per minute",
+                        FREE to "It names no charge for that. A price of a plan, product or bill does not count",
+                    ),
                 )
             }
         }
@@ -96,7 +107,10 @@ class PrismJudge(
         val allKinds = if (asked == null) kinds else kinds.mapValues { (kind, chance) ->
             chance * (if (kind == LineKind.HUMAN) 1 - asked - warned else 1 - asked).coerceAtLeast(0.0)
         } + (LineKind.PRIVATE_DETAILS to asked)
-        return Verdict(allKinds, keys = answers.options(KEY), personKeys = answers.options(PERSON))
+        return Verdict(
+            allKinds, keys = answers.options(KEY), personKeys = answers.options(PERSON),
+            personCostsMoney = answers.probabilities(COST)[PAID] ?: 0.0,
+        )
     }
 
     private fun JsonObject?.options(question: String): Map<KeyOption, Double> =
@@ -121,6 +135,10 @@ class PrismJudge(
         const val KEEP_SECRET = "keep_it_secret"
         const val WAIT = "wait"
         const val NONE = "none_fit"
+        const val COST = "cost"
+        const val PAID = "costs_money"
+        const val FREE = "no_charge"
+        const val OTHER_DESK = "other_matter"
         val retryable = setOf(429, 502, 503)
 
         val kindOptions = mapOf(

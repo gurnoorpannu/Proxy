@@ -67,6 +67,7 @@
     <string name="reason_same_menu">ਉਹੀ ਮੀਨੂ ਵਾਰ-ਵਾਰ ਆ ਰਿਹਾ ਹੈ।</string>
     <string name="reason_nothing_left">ਉਹੀ ਮੀਨੂ ਫਿਰ ਆ ਗਿਆ, ਅਤੇ Proxy ਉਸਦੇ ਵਿਕਲਪ ਅਜ਼ਮਾ ਚੁੱਕਾ ਹੈ।</string>
     <string name="reason_not_sure">Proxy ਨੂੰ ਪੱਕਾ ਨਹੀਂ ਪਤਾ ਕਿ ਕਿਹੜਾ ਬਟਨ ਸਹੀ ਹੈ।</string>
+    <string name="reason_costs_money">ਇੱਥੇ ਕਿਸੇ ਵਿਅਕਤੀ ਨਾਲ ਗੱਲ ਕਰਨ ਦੇ ਪੈਸੇ ਲੱਗ ਸਕਦੇ ਹਨ। ਮਨਜ਼ੂਰ ਹੋਵੇ ਤਾਂ ਬਟਨ ਦਬਾਓ।</string>
     <string name="note_connected">ਕਾਲ ਜੁੜੀ</string>
     <string name="note_heard">ਸੁਣਿਆ: %1$s</string>
     <string name="note_pressed">%1$s ਦਬਾਇਆ, %2$d%% ਪੱਕਾ</string>

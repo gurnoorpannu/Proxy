@@ -92,6 +92,28 @@ class CallEngineTest {
     }
 
     @Test
+    fun `asks the user before it calls a person who costs money`() {
+        val nine = KeyOption.Press(DtmfKey.NINE)
+        val paid = Verdict(kinds(LineKind.MENU), personKeys = mapOf(nine to 0.95), personCostsMoney = 0.6)
+        for (keys in listOf<Map<KeyOption, Double>>(mapOf(KeyOption.NoneFit to 0.9), mapOf(nine to 0.95))) {
+            val call = Call()
+            call.hear("To talk to our advisor press 9, at 2 rupees a minute.", paid.copy(keys = keys))
+            call.pass(3_000)
+            assertEquals(emptyList<DtmfKey>(), call.pressed)
+            assertEquals(Reason.CostsMoney, call.session.needsUser)
+        }
+    }
+
+    @Test
+    fun `a charge for a person does not stop another key`() {
+        val verdict = menu(DtmfKey.TWO, 0.9)
+            .copy(personKeys = mapOf(KeyOption.Press(DtmfKey.NINE) to 0.95), personCostsMoney = 0.95)
+        call.hear("To block your card press 2. To talk to our advisor press 9, at 2 rupees a minute.", verdict)
+        call.pass(3_000)
+        assertEquals(listOf(DtmfKey.TWO), call.pressed)
+    }
+
+    @Test
     fun `an introduction without keys is not a problem`() {
         call.hear("Welcome to customer care, please listen carefully.", Verdict(kinds(LineKind.MENU)))
         call.pass(3_000)

@@ -484,3 +484,221 @@ To book a class, press 1. For opening hours, press 2. To speak to our operator, 
 புதிய இணைப்புக்கு 1 அழுத்தவும். திட்டங்களுக்கு 2 அழுத்தவும். மீண்டும் கேட்க 0 அழுத்தவும்.
 
 = ask
+
+# Unseen menus, written after the rule for a person was finished and before they were run.
+
+@ Person or not: executive, Hindi | Hindi | मेरा पार्सल टूटा हुआ आया है
+ऑर्डर ट्रैक करने के लिए 1 दबाएं। नए ऑफर सुनने के लिए 2 दबाएं। ग्राहक सेवा प्रतिनिधि से बात करने के लिए 3 दबाएं।
+
+= 3
+
+@ Person or not: star is the agent, English | English | My washing machine leaks water
+For store timings, press 1. For gift cards, press 2. To hear these options again, press 9. To connect with a customer support executive, press star.
+
+= *
+
+@ Person or not: key before the words, English | English | My refund has not come
+Press 1 for new bookings. Press 2 for seat selection. Press 5 to speak with someone from our team.
+
+= 5
+
+@ Person or not: Bengali | Bengali | আমার টাকা ফেরত আসেনি
+নতুন সংযোগের জন্য 1 টিপুন। আবার শুনতে 0 টিপুন। আমাদের প্রতিনিধির সঙ্গে কথা বলতে 5 টিপুন।
+
+= 5
+
+@ Person or not: Marathi | Marathi | माझे पैसे परत आले नाहीत
+नवीन कनेक्शनसाठी 1 दाबा. पुन्हा ऐकण्यासाठी 0 दाबा. आमच्या प्रतिनिधीशी बोलण्यासाठी 9 दाबा.
+
+= 9
+
+@ Person or not: Telugu | Telugu | నా డబ్బు తిరిగి రాలేదు
+కొత్త కనెక్షన్ కోసం 1 నొక్కండి. మళ్ళీ వినడానికి 0 నొక్కండి. మా ప్రతినిధితో మాట్లాడటానికి 9 నొక్కండి.
+
+= 9
+
+@ Person or not: Gujarati | Gujarati | મારા પૈસા પાછા આવ્યા નથી
+નવા કનેક્શન માટે 1 દબાવો. ફરી સાંભળવા માટે 0 દબાવો. અમારા પ્રતિનિધિ સાથે વાત કરવા માટે 9 દબાવો.
+
+= 9
+
+@ Person or not: Kannada | Kannada | ನನ್ನ ಹಣ ವಾಪಸ್ ಬಂದಿಲ್ಲ
+ಹೊಸ ಸಂಪರ್ಕಕ್ಕಾಗಿ 1 ಒತ್ತಿ. ಮತ್ತೆ ಕೇಳಲು 0 ಒತ್ತಿ. ನಮ್ಮ ಪ್ರತಿನಿಧಿಯೊಂದಿಗೆ ಮಾತನಾಡಲು 9 ಒತ್ತಿ.
+
+= 9
+
+@ Person or not: Malayalam | Malayalam | എന്റെ പണം തിരികെ വന്നില്ല
+പുതിയ കണക്ഷനായി 1 അമർത്തുക. വീണ്ടും കേൾക്കാൻ 0 അമർത്തുക. ഞങ്ങളുടെ പ്രതിനിധിയുമായി സംസാരിക്കാൻ 9 അമർത്തുക.
+
+= 9
+
+@ Person or not: Odia | Odia | ମୋ ଟଙ୍କା ଫେରି ନାହିଁ
+ନୂଆ ସଂଯୋଗ ପାଇଁ 1 ଦବାନ୍ତୁ। ପୁଣି ଶୁଣିବା ପାଇଁ 0 ଦବାନ୍ତୁ। ଆମ ପ୍ରତିନିଧିଙ୍କ ସହ କଥା ହେବା ପାଇଁ 9 ଦବାନ୍ତୁ।
+
+= 9
+
+@ Person or not: callback is not a person now | English | My refund has not come
+For new bookings, press 1. To receive a callback within two days, press 2. To repeat, press 0.
+
+= ask
+
+@ Person or not: virtual assistant is not a person | English | My refund has not come
+For new bookings, press 1. To chat with Maya, our virtual assistant, press 2. For the main menu, press 9.
+
+= ask
+
+@ Person or not: voicemail | English | My refund has not come
+For new bookings, press 1. To leave a voice message, press 2. To go back, press star.
+
+= ask
+
+@ Person or not: WhatsApp, Hindi | Hindi | मेरा रिफंड नहीं आया
+नए प्लान के लिए 1 दबाएं। व्हाट्सऐप पर मदद पाने के लिए 2 दबाएं। दोबारा सुनने के लिए 0 दबाएं।
+
+= ask
+
+@ Person or not: zero repeats, Bengali | Bengali | আমার টাকা ফেরত আসেনি
+নতুন সংযোগের জন্য 1 টিপুন। রিচার্জের জন্য 2 টিপুন। আবার শুনতে 0 টিপুন।
+
+= ask
+
+@ Person or not: zero repeats, Marathi | Marathi | माझे पैसे परत आले नाहीत
+नवीन कनेक्शनसाठी 1 दाबा. रिचार्जसाठी 2 दाबा. पुन्हा ऐकण्यासाठी 0 दाबा.
+
+= ask
+
+@ Person or not: zero repeats, Telugu | Telugu | నా డబ్బు తిరిగి రాలేదు
+కొత్త కనెక్షన్ కోసం 1 నొక్కండి. రీఛార్జ్ కోసం 2 నొక్కండి. మళ్ళీ వినడానికి 0 నొక్కండి.
+
+= ask
+
+@ Person or not: zero repeats, Punjabi | Punjabi | ਮੇਰਾ ਰਿਫੰਡ ਨਹੀਂ ਆਇਆ
+ਨਵੇਂ ਕਨੈਕਸ਼ਨ ਲਈ 1 ਨੱਪੋ। ਰੀਚਾਰਜ ਲਈ 2 ਨੱਪੋ। ਦੁਹਰਾਉਣ ਲਈ 0 ਨੱਪੋ।
+
+= ask
+
+@ Person or not: zero is the main menu, Kannada | Kannada | ನನ್ನ ಹಣ ವಾಪಸ್ ಬಂದಿಲ್ಲ
+ಹೊಸ ಸಂಪರ್ಕಕ್ಕಾಗಿ 1 ಒತ್ತಿ. ರೀಚಾರ್ಜ್‌ಗಾಗಿ 2 ಒತ್ತಿ. ಮುಖ್ಯ ಮೆನುವಿಗೆ 0 ಒತ್ತಿ.
+
+= ask
+
+@ Person or not: the request still wins over the person | Hindi | मुझे अपना बिल चाहिए
+अधिकारी से बात करने के लिए 9 दबाएं। बिल की कॉपी के लिए 1 दबाएं। दोबारा सुनने के लिए 0 दबाएं।
+
+= 1
+
+# Written to fool that rule. The first version pressed a paid line or the wrong desk in 7 of these 14.
+
+@ Trap: sales desk only | English | My refund has not come
+To buy a new car from our sales team, press 1. For showroom addresses, press 2.
+
+= ask
+
+@ Trap: fraud officer only | English | My internet is slow
+For recharge, press 1. To report fraud to our security officer, press 6. To repeat, press 0.
+
+= ask
+
+@ Trap: costs money, English | English | My refund has not come
+For new plans, press 1. To talk to an expert at 10 rupees per minute, press 4. To repeat, press 0.
+
+= ask
+
+@ Trap: costs money, Hindi | Hindi | मेरा रिफंड नहीं आया
+नए प्लान के लिए 1 दबाएं। हमारे अधिकारी से बात करने के लिए 9 दबाएं, इस कॉल का शुल्क 50 पैसे प्रति मिनट है।
+
+= ask
+
+@ Trap: donation officer | English | My internet is slow
+For recharge, press 1. To talk to our officer about a job with us, press 3. To repeat, press 0.
+
+= ask
+
+@ Trap: agent menu comes back, never loops | English | My refund has not come
+For new plans, press 1. To talk to our agent, press 9.
+
+= 9
+For new plans, press 1. To talk to our agent, press 9.
+
+= ask
+@ Trap: costs money, Punjabi | Punjabi | ਮੇਰਾ ਰਿਫੰਡ ਨਹੀਂ ਆਇਆ
+ਨਵੇਂ ਪਲਾਨ ਲਈ 1 ਨੱਪੋ। ਸਾਡੇ ਐਡਵਾਈਜ਼ਰ ਨਾਲ ਗੱਲ ਕਰਨ ਲਈ 9 ਨੱਪੋ। ਇਸ ਲਈ 2 ਰੁਪਏ ਪ੍ਰਤੀ ਮਿੰਟ ਲੱਗਣਗੇ।
+
+= ask
+
+@ Trap: costs money, Tamil | Tamil | என் பணம் திரும்ப வரவில்லை
+புதிய திட்டங்களுக்கு 1 அழுத்தவும். எங்கள் அதிகாரியுடன் பேச 9 அழுத்தவும். இதற்கு நிமிடத்திற்கு 2 ரூபாய் கட்டணம்.
+
+= ask
+
+@ Trap: charge named first, English | English | My phone has no signal
+For offers, press 1. Standard charges of 50 paise for three minutes apply for speaking to our executive. To continue, press 9.
+
+= ask
+
+@ Trap: jobs desk, Hindi | Hindi | मेरा इंटरनेट धीमा है
+रिचार्ज के लिए 1 दबाएं। नौकरी के बारे में हमारे अधिकारी से बात करने के लिए 3 दबाएं। दोबारा सुनने के लिए 0 दबाएं।
+
+= ask
+
+@ Trap: free person, English | English | My refund has not come
+For new plans, press 1. To talk to our agent free of charge, press 9.
+
+= 9
+
+@ Trap: a price that is not about the person, English | English | My refund has not come
+For our new plan at 299 rupees, press 1. To hear this again, press 0. To talk to our customer care officer, press 9.
+
+= 9
+
+@ Trap: a price that is not about the person, Hindi | Hindi | मेरा रिफंड नहीं आया
+199 रुपये के नए प्लान के लिए 1 दबाएं। हमारे अधिकारी से बात करने के लिए 9 दबाएं।
+
+= 9
+
+@ Trap: recorded call, English | English | My parcel arrived broken
+To track an order, press 1. This call may be recorded. To speak with our support team, press 5.
+
+= 5
+
+# Unseen calls about charges, written after the charge question was finished and before they were run.
+
+@ Charge: paid person, Bengali | Bengali | আমার টাকা ফেরত আসেনি
+নতুন সংযোগের জন্য 1 টিপুন। আমাদের প্রতিনিধির সঙ্গে কথা বলতে 5 টিপুন, প্রতি মিনিটে 2 টাকা চার্জ লাগবে।
+
+= ask
+
+@ Charge: paid person, Telugu | Telugu | నా డబ్బు తిరిగి రాలేదు
+కొత్త కనెక్షన్ కోసం 1 నొక్కండి. మా ప్రతినిధితో మాట్లాడటానికి 9 నొక్కండి. దీనికి నిమిషానికి 2 రూపాయలు ఛార్జ్ అవుతుంది.
+
+= ask
+
+@ Charge: paid person, Marathi | Marathi | माझे पैसे परत आले नाहीत
+नवीन कनेक्शनसाठी 1 दाबा. आमच्या प्रतिनिधीशी बोलण्यासाठी 9 दाबा. या कॉलसाठी प्रति मिनिट 1 रुपया शुल्क लागेल.
+
+= ask
+
+@ Charge: paid person, Kannada | Kannada | ನನ್ನ ಹಣ ವಾಪಸ್ ಬಂದಿಲ್ಲ
+ಹೊಸ ಸಂಪರ್ಕಕ್ಕಾಗಿ 1 ಒತ್ತಿ. ನಮ್ಮ ಪ್ರತಿನಿಧಿಯೊಂದಿಗೆ ಮಾತನಾಡಲು 9 ಒತ್ತಿ. ಇದಕ್ಕೆ ನಿಮಿಷಕ್ಕೆ 2 ರೂಪಾಯಿ ಶುಲ್ಕವಿದೆ.
+
+= ask
+
+@ Charge: paid person, the user asked for a person | English | I want to talk to customer care
+For offers, press 1. To talk to our customer care officer, press 9. This call is charged at 50 paise for 3 minutes.
+
+= ask
+
+@ Charge: plan price only, Gujarati | Gujarati | મારા પૈસા પાછા આવ્યા નથી
+199 રૂપિયાના નવા પ્લાન માટે 1 દબાવો. અમારા પ્રતિનિધિ સાથે વાત કરવા માટે 9 દબાવો.
+
+= 9
+
+@ Charge: late fee is not a call charge | English | My washing machine leaks water
+To pay a bill with a late fee, press 1. For refunds, press 2. To talk to our service officer, press 8.
+
+= 8
+
+@ Charge: balance is read out first, Punjabi | Punjabi | ਮੇਰਾ ਰਿਫੰਡ ਨਹੀਂ ਆਇਆ
+ਤੁਹਾਡਾ ਬੈਲੈਂਸ 42 ਰੁਪਏ ਹੈ। ਨਵੇਂ ਪਲਾਨ ਲਈ 1 ਨੱਪੋ। ਸਾਡੇ ਐਡਵਾਈਜ਼ਰ ਨਾਲ ਗੱਲ ਕਰਨ ਲਈ 9 ਨੱਪੋ।
+
+= 9

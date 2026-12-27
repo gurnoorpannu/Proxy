@@ -67,6 +67,7 @@
     <string name="reason_same_menu">அதே மெனு மீண்டும் மீண்டும் வருகிறது.</string>
     <string name="reason_nothing_left">அதே மெனு மீண்டும் வந்தது, Proxy அதில் உள்ள அனைத்தையும் முயற்சித்துவிட்டது.</string>
     <string name="reason_not_sure">உங்கள் கோரிக்கைக்கு எந்த key பொருந்தும் என்று Proxy-க்கு உறுதியாகத் தெரியவில்லை.</string>
+    <string name="reason_costs_money">இங்கே ஒருவருடன் பேச பணம் வசூலிக்கப்படலாம். சம்மதம் என்றால் key-ஐ அழுத்தவும்.</string>
     <string name="note_connected">இணைக்கப்பட்டது</string>
     <string name="note_heard">கேட்டது: %1$s</string>
     <string name="note_pressed">%1$s அழுத்தப்பட்டது, %2$d%% உறுதியாக உள்ளது</string>

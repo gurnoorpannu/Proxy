@@ -67,6 +67,7 @@
     <string name="reason_same_menu">तोच मेन्यू वारंवार येत आहे.</string>
     <string name="reason_nothing_left">तोच मेन्यू पुन्हा आला, आणि Proxy ने त्यात दिलेले सर्व पर्याय वापरून पाहिले आहेत.</string>
     <string name="reason_not_sure">तुमच्या विनंतीसाठी कोणती key योग्य आहे, याबद्दल Proxy ला खात्री नाही.</string>
+    <string name="reason_costs_money">इथे व्यक्तीशी बोलण्यासाठी पैसे लागू शकतात. मान्य असल्यास key दाबा.</string>
     <string name="note_connected">कनेक्ट झाले</string>
     <string name="note_heard">ऐकले: %1$s</string>
     <string name="note_pressed">%1$s दाबले, %2$d%% खात्री</string>

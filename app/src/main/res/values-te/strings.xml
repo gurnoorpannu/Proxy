@@ -67,6 +67,7 @@
     <string name="reason_same_menu">అదే మెనూ పదే పదే వస్తోంది.</string>
     <string name="reason_nothing_left">అదే మెనూ మళ్లీ వచ్చింది, Proxy అందులోని ఆప్షన్లన్నింటినీ ప్రయత్నించింది.</string>
     <string name="reason_not_sure">మీ అవసరానికి ఏ కీ సరిపోతుందో Proxy కి ఖచ్చితంగా తెలియదు.</string>
+    <string name="reason_costs_money">ఇక్కడ ఒక వ్యక్తితో మాట్లాడటానికి డబ్బు ఖర్చు కావచ్చు. మీకు సమ్మతమైతే కీ నొక్కండి.</string>
     <string name="note_connected">కనెక్ట్ అయింది</string>
     <string name="note_heard">విన్నాను: %1$s</string>
     <string name="note_pressed">%1$s నొక్కాను, %2$d%% ఖచ్చితంగా తెలుసు</string>

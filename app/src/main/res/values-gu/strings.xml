@@ -67,6 +67,7 @@
     <string name="reason_same_menu">એ જ મેનૂ વારંવાર આવી રહ્યો છે.</string>
     <string name="reason_nothing_left">એ જ મેનૂ પાછો આવ્યો, અને Proxy એ તેમાં આપેલા બધા વિકલ્પો અજમાવી લીધા છે.</string>
     <string name="reason_not_sure">Proxy ને ખાતરી નથી કે તમારી વિનંતી માટે કઈ કી યોગ્ય છે.</string>
+    <string name="reason_costs_money">અહીં કોઈ વ્યક્તિ સાથે વાત કરવાના પૈસા લાગી શકે છે. મંજૂર હોય તો કી દબાવો.</string>
     <string name="note_connected">કનેક્ટ થયું</string>
     <string name="note_heard">સાંભળ્યું: %1$s</string>
     <string name="note_pressed">%1$s દબાવ્યું, %2$d%% ખાતરી</string>

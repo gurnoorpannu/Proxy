@@ -67,6 +67,7 @@
     <string name="reason_same_menu">वही मेन्यू बार-बार आ रहा है।</string>
     <string name="reason_nothing_left">वही मेन्यू फिर आ गया, और Proxy उसके विकल्प आज़मा चुका है।</string>
     <string name="reason_not_sure">Proxy को पक्का नहीं पता कि कौन सा बटन सही है।</string>
+    <string name="reason_costs_money">यहाँ किसी व्यक्ति से बात करने के पैसे लग सकते हैं। मंज़ूर हो तो बटन दबाएं।</string>
     <string name="note_connected">कॉल जुड़ी</string>
     <string name="note_heard">सुना: %1$s</string>
     <string name="note_pressed">%1$s दबाया, %2$d%% पक्का</string>

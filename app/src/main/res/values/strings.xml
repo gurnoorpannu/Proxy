@@ -69,6 +69,7 @@
     <string name="reason_same_menu">The same menu keeps coming back.</string>
     <string name="reason_nothing_left">The same menu came back, and Proxy has tried what it offered.</string>
     <string name="reason_not_sure">Proxy is not sure which key fits your request.</string>
+    <string name="reason_costs_money">Talking to a person here may cost money. Press the key if you agree.</string>
     <string name="note_connected">Connected</string>
     <string name="note_heard">Heard: %1$s</string>
     <string name="note_pressed">Pressed %1$s, %2$d%% sure</string>

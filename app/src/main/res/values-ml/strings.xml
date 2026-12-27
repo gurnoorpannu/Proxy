@@ -67,6 +67,7 @@
     <string name="reason_same_menu">ഇതേ മെനു വീണ്ടും വീണ്ടും വരുന്നു.</string>
     <string name="reason_nothing_left">ഇതേ മെനു വീണ്ടും വന്നു, അതിൽ പറഞ്ഞിട്ടുള്ള കാര്യങ്ങൾ Proxy പരീക്ഷിച്ചു കഴിഞ്ഞു.</string>
     <string name="reason_not_sure">നിങ്ങളുടെ ആവശ്യത്തിന് ഏത് കീയാണ് അനുയോജ്യമെന്ന് Proxy-ക്ക് ഉറപ്പില്ല.</string>
+    <string name="reason_costs_money">ഇവിടെ ഒരാളുമായി സംസാരിക്കാൻ പണം ഈടാക്കിയേക്കാം. സമ്മതമാണെങ്കിൽ കീ അമർത്തുക.</string>
     <string name="note_connected">കണക്റ്റഡ്</string>
     <string name="note_heard">കേട്ടു: %1$s</string>
     <string name="note_pressed">%1$s അമർത്തി, %2$d%% ഉറപ്പ്</string>

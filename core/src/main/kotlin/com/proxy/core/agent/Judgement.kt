@@ -24,12 +24,13 @@ data class Question(
 
 /**
  * Probabilities from 0 to 1. [keys] says which option fits the request, and [personKeys] which one leads to a person.
- * Both are empty when the question offered no key.
+ * Both are empty when the question offered no key. [personCostsMoney] is about the option for a person.
  */
 data class Verdict(
     val kinds: Map<LineKind, Double>,
     val keys: Map<KeyOption, Double> = emptyMap(),
     val personKeys: Map<KeyOption, Double> = emptyMap(),
+    val personCostsMoney: Double = 0.0,
 ) {
     val kind: LineKind get() = kinds.maxBy { it.value }.key
     val bestKey: Map.Entry<KeyOption, Double>? get() = keys.maxByOrNull { it.value }
