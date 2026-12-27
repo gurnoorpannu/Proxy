@@ -53,7 +53,13 @@ data class CallSession(
     /** How long Proxy has listened so that the user did not have to. */
     val proxyMillis: Long = 0,
     val updatedAtMillis: Long = 0,
-)
+) {
+    /** True after the call asked for private details. No audio leaves the phone until the user hands the call back. */
+    val isPrivate: Boolean get() = state == CallState.NEEDS_USER && needsUser == Reason.PrivateDetails
+
+    val isListening: Boolean
+        get() = !isPrivate && (state == CallState.MENU || state == CallState.HOLD || state == CallState.NEEDS_USER)
+}
 
 sealed interface CallEvent {
     val atMillis: Long
@@ -69,7 +75,7 @@ sealed interface CallEvent {
     data class UserPressed(val key: DtmfKey, override val atMillis: Long) : CallEvent
     data class UserTookOver(override val atMillis: Long) : CallEvent
 
-    /** The person was a recording, or the user is done talking for now. */
+    /** The person was a recording, or the user is done with the part only they could do. */
     data class UserHandedBack(override val atMillis: Long) : CallEvent
     data class Ended(override val atMillis: Long) : CallEvent
 

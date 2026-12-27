@@ -6,6 +6,7 @@ import com.proxy.core.agent.CallAgent
 import com.proxy.core.agent.Goal
 import com.proxy.core.agent.Phone
 import com.proxy.core.agent.PhoneStatus
+import com.proxy.core.agent.Reason
 import com.proxy.core.agent.SpeechEvent
 import com.proxy.core.clock
 import com.proxy.sarvam.LiveSaaras
@@ -37,7 +38,7 @@ fun main(args: Array<String>): Unit = runBlocking {
         override fun prepareToListen() = Unit
         override fun press(key: DtmfKey) = println("${clock(now())}  >>> KEY ${key.char}")
         override fun personAnswered() = println("${clock(now())}  >>> PERSON")
-        override fun needsUser() = println("${clock(now())}  >>> ASKS USER")
+        override fun needsUser(reason: Reason) = println("${clock(now())}  >>> ASKS USER")
     }
     val prism = PrismJudge(apiKey)
     val saaras = LiveSaaras(apiKey, TranscriptLanguage.ORIGINAL)

@@ -62,7 +62,8 @@
     <string name="person_title">कोई बात करने आया है</string>
     <string name="person_here">मैं आ गया/आ गई</string>
     <string name="say_first">आप कह सकते हैं:</string>
-    <string name="reason_private">कॉल पर निजी जानकारी मांगी जा रही है। इसे सिर्फ़ आप ही डालें।</string>
+    <string name="reason_private">कॉल पर निजी जानकारी मांगी जा रही है। इसे सिर्फ़ आप ही डालें। Proxy ने सुनना बंद कर दिया है।</string>
+    <string name="private_done">हो गया, Proxy सुन सकता है</string>
     <string name="reason_same_menu">वही मेन्यू बार-बार आ रहा है।</string>
     <string name="reason_nothing_left">वही मेन्यू फिर आ गया, और Proxy उसके विकल्प आज़मा चुका है।</string>
     <string name="reason_not_sure">Proxy को पक्का नहीं पता कि कौन सा बटन सही है।</string>

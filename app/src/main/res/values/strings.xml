@@ -64,7 +64,8 @@
     <string name="person_title">A person answered</string>
     <string name="person_here">I am here</string>
     <string name="say_first">You can say:</string>
-    <string name="reason_private">The call is asking for private details. Only you should enter them.</string>
+    <string name="reason_private">The call is asking for private details. Only you should enter them. Proxy has stopped listening.</string>
+    <string name="private_done">Done, Proxy can listen</string>
     <string name="reason_same_menu">The same menu keeps coming back.</string>
     <string name="reason_nothing_left">The same menu came back, and Proxy has tried what it offered.</string>
     <string name="reason_not_sure">Proxy is not sure which key fits your request.</string>

@@ -21,6 +21,7 @@ import androidx.core.content.ContextCompat
 import com.proxy.app.R
 import com.proxy.app.call.CallActivity
 import com.proxy.core.Pcm
+import com.proxy.core.agent.Reason
 
 /** Calls the user back to the phone. */
 class UserAlert(private val context: Context, isPractice: Boolean) {
@@ -39,8 +40,9 @@ class UserAlert(private val context: Context, isPractice: Boolean) {
         if (pleaseWait == null) beep() else say(pleaseWait)
     }
 
-    fun needsUser() {
-        show(R.string.state_needs_user, R.string.press_hint)
+    fun needsUser(reason: Reason) {
+        val text = if (reason == Reason.PrivateDetails) R.string.reason_private else R.string.press_hint
+        show(R.string.state_needs_user, text)
         vibrate(VibrationEffect.createWaveform(longArrayOf(0, 500, 200, 500, 200, 500), -1))
     }
 

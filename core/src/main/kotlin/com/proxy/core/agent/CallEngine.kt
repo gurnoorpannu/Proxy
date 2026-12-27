@@ -10,7 +10,7 @@ data class EngineConfig(
     val minWordsWithoutCue: Int = 3,
     val privateThreshold: Double = 0.6,
     /** Used when the line also names an OTP, PIN, CVV, password or card number. */
-    val privateThresholdWithCue: Double = 0.3,
+    val privateThresholdWithCue: Double = 0.2,
     /** How long the other side must be quiet before a menu counts as finished. */
     val menuPauseMillis: Long = 2_500,
     /** Silence after which a menu must have turned into waiting. */
@@ -40,7 +40,8 @@ class CallEngine(private val config: EngineConfig = EngineConfig()) {
                 session.copy(state = CallState.MENU, lastSpeechAtMillis = at).log(at, Note.Connected),
                 listOf(CallAction.StartListening),
             )
-            is CallEvent.UserHandedBack -> if (session.state == CallState.HUMAN) handedBack(session, at) else Step(session)
+            is CallEvent.UserHandedBack ->
+                if (session.state == CallState.HUMAN || session.isPrivate) handedBack(session, at) else Step(session)
             is CallEvent.Ended ->
                 Step(session.copy(state = CallState.ENDED).log(at, Note.Ended), listOf(CallAction.StopListening))
             else -> if (session.isListening) listen(session, event) else Step(session)
@@ -48,7 +49,7 @@ class CallEngine(private val config: EngineConfig = EngineConfig()) {
     }
 
     private fun handedBack(session: CallSession, at: Long): Step = Step(
-        session.copy(state = CallState.MENU, lines = emptyList(), verdict = null, lastSpeechAtMillis = at)
+        session.copy(state = CallState.MENU, needsUser = null, lines = emptyList(), verdict = null, lastSpeechAtMillis = at)
             .log(at, Note.UserHandedBack),
         listOf(CallAction.StartListening),
     )
@@ -104,9 +105,8 @@ class CallEngine(private val config: EngineConfig = EngineConfig()) {
                 session.copy(state = CallState.HUMAN, needsUser = null).log(at, Note.PersonAnswered),
                 listOf(CallAction.StopListening, CallAction.AlertHuman),
             )
+            asksForPrivateDetails(line, verdict) -> leaveUserAlone(session, at)
             isWaitingForUser -> Step(session)
-            asksForPrivateDetails(line, verdict) ->
-                askUser(session, Reason.PrivateDetails, at)
             verdict.kind == LineKind.HOLD -> Step(session.copy(state = CallState.HOLD, lines = emptyList(), holdMessage = line.text))
             verdict.kind == LineKind.MENU -> answerMenu(session.copy(state = CallState.MENU, verdict = verdict), at)
             else -> Step(session)
@@ -175,6 +175,15 @@ class CallEngine(private val config: EngineConfig = EngineConfig()) {
             lastSpeechAtMillis = at,
         )
 
+    /** The user may say an OTP aloud, so Proxy stops listening. The keys they press are not written down either. */
+    private fun leaveUserAlone(session: CallSession, at: Long): Step {
+        val reason = Reason.PrivateDetails
+        return Step(
+            session.copy(state = CallState.NEEDS_USER, needsUser = reason, verdict = null).log(at, Note.NeedsUser(reason)),
+            listOf(CallAction.StopListening, CallAction.AskUser(reason)),
+        )
+    }
+
     private fun askUser(session: CallSession, reason: Reason, at: Long): Step {
         if (session.state == CallState.NEEDS_USER) return Step(session)
         return Step(
@@ -182,9 +191,6 @@ class CallEngine(private val config: EngineConfig = EngineConfig()) {
             listOf(CallAction.AskUser(reason)),
         )
     }
-
-    private val CallSession.isListening: Boolean
-        get() = state == CallState.MENU || state == CallState.HOLD || state == CallState.NEEDS_USER
 
     private val CallSession.menuText: String get() = lines.joinToString(" ") { it.text }
 

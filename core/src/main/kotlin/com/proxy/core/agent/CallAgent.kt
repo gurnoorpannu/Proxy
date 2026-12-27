@@ -28,7 +28,7 @@ interface Phone {
     /** A person is on the line and is waiting for the user. */
     fun personAnswered()
 
-    fun needsUser()
+    fun needsUser(reason: Reason)
 }
 
 data class AgentView(val session: CallSession, val partial: String = "")
@@ -90,7 +90,7 @@ class CallAgent(
                         judging?.cancel()
                         _view.update { it.copy(partial = "") }
                     }
-                    is CallAction.AskUser -> phone.needsUser()
+                    is CallAction.AskUser -> phone.needsUser(action.reason)
                     CallAction.AlertHuman -> phone.personAnswered()
                 }
             }

@@ -34,9 +34,15 @@ fun AgentPanel(agent: CallAgent, isMuted: Boolean) {
             val waited = if (session.state == CallState.HOLD) "  ${clock(session.proxyMillis)}" else ""
             Text(stringResource(title(session.state)) + waited, style = MaterialTheme.typography.headlineSmall)
             session.needsUser?.let {
-                Text("${words(it)} ${stringResource(R.string.press_hint)}", color = MaterialTheme.colorScheme.error)
+                val hint = if (session.isPrivate) "" else " ${stringResource(R.string.press_hint)}"
+                Text(words(it) + hint, color = MaterialTheme.colorScheme.error)
             }
-            if (session.state in listening) {
+            if (session.isPrivate) {
+                Button(onClick = agent::handBack, modifier = Modifier.fillMaxWidth().height(64.dp)) {
+                    Text(stringResource(R.string.private_done), style = MaterialTheme.typography.titleLarge)
+                }
+            }
+            if (session.isListening) {
                 if (isMuted) Text(stringResource(R.string.unmute_hint), color = MaterialTheme.colorScheme.error)
                 Button(onClick = agent::takeOver, modifier = Modifier.fillMaxWidth().height(64.dp)) {
                     Text(stringResource(R.string.take_over), style = MaterialTheme.typography.titleLarge)
@@ -64,8 +70,6 @@ fun SayFirst() {
     Text(stringResource(R.string.say_first), style = MaterialTheme.typography.titleMedium)
     Text(sentence, style = MaterialTheme.typography.headlineSmall)
 }
-
-private val listening = setOf(CallState.MENU, CallState.HOLD, CallState.NEEDS_USER)
 
 private const val SHOWN_NOTES = 6
 

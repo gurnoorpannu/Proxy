@@ -26,6 +26,7 @@ import com.proxy.core.agent.CallState
 import com.proxy.core.agent.Goal
 import com.proxy.core.agent.Phone
 import com.proxy.core.agent.PhoneStatus
+import com.proxy.core.agent.Reason
 import com.proxy.sarvam.BulbulVoice
 import com.proxy.sarvam.CallPlanner
 import com.proxy.sarvam.LiveSaaras
@@ -201,7 +202,7 @@ class CallAgentService : Service() {
 private class TelecomPhone(
     private val askedAtMillis: Long,
     private val onPersonAnswered: () -> Unit,
-    private val onNeedsUser: () -> Unit,
+    private val onNeedsUser: (Reason) -> Unit,
 ) : Phone {
     private var createdAtMillis: Long? = null
 
@@ -239,7 +240,7 @@ private class TelecomPhone(
 
     override fun personAnswered() = onPersonAnswered()
 
-    override fun needsUser() = onNeedsUser()
+    override fun needsUser(reason: Reason) = onNeedsUser(reason)
 
     private fun myControls() = CallRepository.controls.takeIf { CallRepository.call.value?.let(::isMine) == true }
 
