@@ -4,7 +4,7 @@ Proxy is an Android app that calls a helpline for you, presses through the menu,
 
 We built it for the "Stop Procrastinating" track of the Sarvam AI Year-End Hackathon. People put off calls to customer care because of the menu and the hold music, so Proxy takes over that part.
 
-**Demo video:** _to be added._ **APK download:** _to be added._
+**[Watch the demo](docs/proxy-demo.mp4)**, 82 seconds. It shows the practice call on an emulator, with a made-up helpline. **APK download:** _to be added._
 
 | Say what you need | Proxy works through the menu | A person answers |
 | --- | --- | --- |
@@ -14,7 +14,7 @@ These screenshots come from an Android emulator. The middle one shows the practi
 
 ## What a call looks like
 
-1. You type the helpline number, then say or type what you need in Hindi, English or Punjabi.
+1. You type the helpline number, then say or type what you need in English or one of 10 Indian languages.
 2. Proxy places the call on loudspeaker and writes down the menu as it plays.
 3. When the menu pauses, Proxy presses the key that fits your request. If it is less than 70% sure, it asks you.
 4. Proxy waits through hold messages and adverts. You can put the phone down.
@@ -24,6 +24,14 @@ These screenshots come from an Android emulator. The middle one shows the practi
 After the call, Proxy shows how long it listened for you and which keys it pressed.
 
 **Take over** stays on the call screen while Proxy works, so you can step in at any time.
+
+## Languages
+
+Hindi, Punjabi, Bengali, Gujarati, Kannada, Malayalam, Marathi, Odia, Tamil, Telugu and English. In each one you can use the whole app, say your request, get through a menu and have the person asked to wait.
+
+<img src="docs/images/languages.png" width="720" alt="The call screen in Bengali, Tamil, Telugu and Marathi, with large text">
+
+Sarvam 105B drafted the text for the eight newest languages. We checked it by translating it back to English, but native speakers have not read it yet.
 
 ## Try it without calling anyone
 
@@ -44,14 +52,14 @@ Tap **Start practice call** on the **Call** tab. Proxy runs a made-up helpline w
 
 We wrote 24 helpline calls with their correct answers and committed them before the first run. Prism then judged each line, using the same decision code as the app.
 
-| | First run, 24 calls | After one fix, 32 calls |
+| | First run, 24 calls | Now, 52 calls |
 | --- | --- | --- |
-| Calls with no mistake | 23 | 32 |
-| Right keys | 21 of 21 | 23 of 23 |
-| People noticed | 10 of 10 | 18 of 18 |
+| Calls with no mistake | 23 | 52 |
+| Right keys | 21 of 21 | 42 of 42 |
+| People noticed | 10 of 10 | 27 of 27 |
 | Recordings taken for a person | 1 | 0 |
 
-The mistake was a Hindi advert that asks "Did you know?". The second run adds 8 calls that we wrote together with the fix. These are text simulations, which are easier than a noisy phone line. [Evaluation](docs/evaluation.md) covers the method and its limits.
+The mistake was a Hindi advert that asks "Did you know?". The 28 newer calls came with later fixes and languages, and some of them failed at first. The 52 calls cover all 11 languages. These are text simulations, which are easier than a noisy phone line. [Evaluation](docs/evaluation.md) covers the method and its limits.
 
 On a real call to Jio's 199 helpline from a Samsung Galaxy S24, Proxy pressed 3 for "my internet is slow", which was the right key. It then took noise for a person and missed the second menu. We fixed that.
 
@@ -101,4 +109,5 @@ A debug APK built this way contains your key, so do not share it. `./gradlew :ap
 - The call must stay on loudspeaker and unmuted while Proxy listens.
 - Proxy must be the default phone app while you use it.
 - Proxy handles menus that use keys. It cannot answer a menu that asks you to speak.
-- Error messages from Sarvam appear in English. The rest of the app is in Hindi, English and Punjabi.
+- Error messages from Sarvam appear in English. The rest of the app is in all 11 languages.
+- The eight newest languages have been tested with clear computer voices, not on a real call.

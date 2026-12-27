@@ -4,7 +4,7 @@ Most of this page is about simulated calls. Real phone calls are listed at the e
 
 ## Scripted calls
 
-[eval/calls.txt](../eval/calls.txt) holds made-up helpline calls in Hindi, English and Punjabi. Each one lists the sentences the helpline says and what Proxy must do at each point. The run uses the real Sarvam Prism and the same decision code as the app. No phone and no audio are involved.
+[eval/calls.txt](../eval/calls.txt) holds made-up helpline calls in 11 languages. Each one lists the sentences the helpline says and what Proxy must do at each point. The run uses the real Sarvam Prism and the same decision code as the app. No phone and no audio are involved.
 
 The first 24 calls and their expected answers were committed before the first run.
 
@@ -34,6 +34,25 @@ Later we made Proxy stop listening when a call asks for an OTP or a PIN, and add
 | One reworded question | 35 of 36. The warnings were right, but an advert was taken for a person. |
 | A separate question for private details | 36 of 36 |
 
+### Eight more languages
+
+We then added Bengali, Gujarati, Kannada, Malayalam, Marathi, Odia, Tamil and Telugu, with two calls each. One call goes through a menu and a hold message to a person. The other asks for an OTP or a PIN. We wrote all 16 calls before running them.
+
+| | First run, 16 new calls | After one fix, all 52 calls |
+| --- | --- | --- |
+| Calls with no mistake | 15 of 16 | 52 of 52 |
+| Right keys | 15 of 16 | 42 of 42 |
+| Wrong keys | 0 | 0 |
+| Asked the user when it should | 8 of 8 | 13 of 13 |
+| People noticed | 8 of 8 | 27 of 27 |
+| False alarms | 0 | 0 |
+
+The miss was a Tamil menu. Tamil joins an ending to a spoken number, so "one" was "ஒன்றை" and Proxy did not see a key. It pressed nothing. Proxy now knows these forms in Tamil and Kannada.
+
+To test sound as well as text, Bulbul spoke every line of these 16 calls and Saaras wrote them down. Prism then got the same result from those transcripts: 16 of 16 calls with no mistake. The voices are clear and have no line noise.
+
+We also had Bulbul speak the "please wait" sentence in all 11 languages and gave the sound to Saaras. Saaras named the right language each time and wrote the same sentence, apart from punctuation, spelling and "1" for "one".
+
 Run it again:
 
 ```bash
@@ -48,7 +67,7 @@ Run it again:
 
 - The scripted lines are clean text. A real call adds noise, cut words and transcription mistakes.
 - We wrote the calls ourselves, so they reflect the problems we thought of.
-- 32 calls are few. No mistakes in 32 calls does not mean no mistakes on real ones.
+- 52 calls are few. No mistakes in 52 calls does not mean no mistakes on real ones.
 
 ## Real calls
 

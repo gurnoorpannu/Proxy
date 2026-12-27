@@ -8,7 +8,7 @@
 4. Prism returns a probability for each answer.
 5. The decision code in `core` combines those probabilities with fixed rules, then presses a key, waits, alerts you or asks you.
 
-Prism reads the original Hindi, English or Punjabi. We compared that with English translations on 16 lines, and both got every line right. Proxy uses the original because it needs no translation step.
+Prism reads the menu in its original language. We compared that with English translations on 16 Hindi, English and Punjabi lines, and both got every line right. Proxy uses the original because it needs no translation step.
 
 ## Call states
 
