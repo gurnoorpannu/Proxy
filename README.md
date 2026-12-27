@@ -52,16 +52,16 @@ Tap **Start practice call** on the **Call** tab. Proxy runs a made-up helpline w
 
 We wrote 24 helpline calls with their correct answers and committed them before the first run. Prism then judged each line, using the same decision code as the app.
 
-| | First run, 24 calls | Now, 106 calls |
+| | First run, 24 calls | Now, 111 calls |
 | --- | --- | --- |
-| Calls with no mistake | 23 | 106 |
-| Right keys | 21 of 21 | 68 of 68 |
+| Calls with no mistake | 23 | 111 |
+| Right keys | 21 of 21 | 73 of 73 |
 | People noticed | 10 of 10 | 27 of 27 |
 | Recordings taken for a person | 1 | 0 |
 
-The mistake was a Hindi advert that asks "Did you know?". The 82 newer calls came with later fixes and languages, and some of them failed at first. The 106 calls cover all 11 languages. These are text simulations, which are easier than a noisy phone line. [Evaluation](docs/evaluation.md) covers the method and its limits.
+The mistake was a Hindi advert that asks "Did you know?". The 87 newer calls came with later fixes and languages, and some of them failed at first. The 111 calls cover all 11 languages. These are text simulations, which are easier than a noisy phone line. [Evaluation](docs/evaluation.md) covers the method and its limits.
 
-On a real call to Jio's 199 helpline from a Samsung Galaxy S24, Proxy pressed 3 for "my internet is slow", which was the right key. It then took noise for a person and missed the second menu. After that fix, a second call went through two menus by itself with 3 and 1, both right. At a third menu it was not sure and asked the user. We fixed that too, and have not yet called again.
+On a real call to Jio's 199 helpline from a Samsung Galaxy S24, Proxy pressed 3 for "my internet is slow", which was the right key. It then took noise for a person and missed the second menu. After that fix, a second call went through two menus by itself with 3 and 1, both right. At a third menu it was not sure and asked the user. We fixed that too. The next call failed after 12 seconds, because Proxy took the digits of a data balance for a menu. That is fixed as well, and we have not yet called again.
 
 **Real call with the fix:** _to be added._
 

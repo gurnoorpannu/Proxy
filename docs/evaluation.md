@@ -79,6 +79,19 @@ We also ran two of the unseen menus as speech, in Bengali and Gujarati with adde
 
 All 106 calls then had no mistake: 68 of 68 keys, 42 of 42 times it should ask, 27 of 27 people, no false alarms.
 
+### A balance read out before the menu
+
+The next real call failed after 12 seconds. Jio read out the data balance first, slowly. Proxy took its digits for menu keys, found none that fit and asked the user. It then ignored the real menu, because it only waited for the user.
+
+The scripted calls had missed this, because none of them began with a number and a pause. Proxy now waits 8 seconds instead of 2.5 until something was said about pressing a key. After it asks the user, it keeps following the menu and presses a key when one clearly fits.
+
+| | Before | After |
+| --- | --- | --- |
+| 5 new calls, two of them about carrying on after asking | 2 of 5 | 5 of 5 |
+| A spoken call with a slow balance, three menus, a hold and a person, with added noise | Asked at 0:11, pressed nothing | 3, 1, 9, noticed the person |
+
+All 111 calls then had no mistake: 73 of 73 keys, 44 of 44 times it should ask, 27 of 27 people, no false alarms.
+
 Run it again:
 
 ```bash
@@ -93,7 +106,7 @@ Run it again:
 
 - The scripted lines are clean text. A real call adds noise, cut words and transcription mistakes.
 - We wrote the calls ourselves, so they reflect the problems we thought of.
-- 106 calls are few. No mistakes in 106 calls does not mean no mistakes on real ones.
+- 111 calls are few. No mistakes in 111 calls does not mean no mistakes on real ones.
 
 ## Real calls
 
@@ -104,7 +117,8 @@ Samsung Galaxy S24, Android 17, calling Jio on 199, 26 and 27 December 2026:
 | 1 and 2 | Heard the whole Punjabi menu but pressed nothing. For "recharge problem" Proxy was not sure and asked the user. |
 | 3 | Pressed 3 for "my internet is slow", the right key. Then took noise for a person and missed the second menu. |
 | 4 | Pressed 3, then 1, 92% and 93% sure, both right. At the third menu it was not sure and asked the user, who took over. No person was reached. |
+| 5 | Pressed nothing. After 12 seconds it took the digits of a data balance for a menu and asked the user, who hung up after 33 seconds. |
 
-We have changed Proxy after each of these problems. Its text is in [eval/transcripts](../eval/transcripts), without the caller's account details.
+We have changed Proxy after each of these problems. Its text is in [eval/transcripts](../eval/transcripts), without the caller's account details. The balance in `jio-balance-first.txt` is made up.
 
 **Real call that reaches a person:** _to be added._
