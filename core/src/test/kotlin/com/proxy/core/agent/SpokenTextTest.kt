@@ -54,6 +54,25 @@ class SpokenTextTest {
     @Test
     fun `does not read keys out of longer numbers`() {
         assertEquals(emptySet<DtmfKey>(), SpokenText.offeredKeys("Call us on 18001234 or visit in 24 hours"))
+        assertEquals(emptySet<DtmfKey>(), SpokenText.offeredKeys("Your balance is 1.37 GB until 10:15 PM"))
+    }
+
+    @Test
+    fun `knows when a menu has offered a key`() {
+        val offers = listOf(
+            "For cards, press 1.", "Naye offers layi 1 nappo.", "Recharge ke liye 1 DABAYE", "ਰੀਚਾਰਜ ਲਈ 1 ਨੱਪੋ।", "रिचार्ज के लिए 1 दबाएं",
+            "রিচার্জের জন্য 1 টিপুন", "રિચાર્જ માટે 1 દબાવો", "ರೀಚಾರ್ಜ್‌ಗಾಗಿ 1 ಒತ್ತಿ", "റീചാർജിന് 1 അമർത്തുക", "रिचार्जसाठी 1 दाबा",
+            "ରିଚାର୍ଜ ପାଇଁ 1 ଦବାନ୍ତୁ", "ரீசார்ஜுக்கு 1 அழுத்தவும்", "రీఛార్జ్ కోసం 1 నొక్కండి",
+        )
+        offers.forEach { assertTrue(it, SpokenText.saysPress(it)) }
+        listOf("Tuhada maujuda data balance 1.", "Your express order 4 is here.", "ਤੁਹਾਡਾ ਡੇਟਾ ਬੈਲੈਂਸ 1.37 ਜੀਬੀ ਹੈ").forEach {
+            assertFalse(it, SpokenText.saysPress(it))
+        }
+    }
+
+    @Test
+    fun `keeps each key with its option when Punjabi comes in English letters`() {
+        assertEquals("Recharge layi 1 nappo।\nNetwork layi 3 nappo।", SpokenText.menuRows(listOf("Recharge layi. 1 nappo.", "Network layi. 3 nappo.")))
     }
 
     @Test

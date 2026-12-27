@@ -13,6 +13,9 @@ object SpokenText {
     /** Tamil and others join an ending to the digit, as in "press the 1". Latin letters stay, so "4G" is not a key. */
     private val digitWithEnding = Regex("(?<=\\d)(?=[\\p{L}\\p{M}&&[^a-zA-Z]])")
     private val joiners = Regex("[\\u200C\\u200D]")
+
+    /** Joins "1.37" and "10:15", so that a balance or a time does not look like keys. */
+    private val insideNumber = Regex("(?<=\\d)[.:](?=\\d)")
     private val wordBreak = Regex("[^\\p{L}\\p{M}\\p{N}*#]+")
 
     private val spokenKeys: Map<String, DtmfKey> = mapOf(
@@ -37,6 +40,7 @@ object SpokenText {
         "হ্যালো", "নমস্কার", "আমার নাম", "હેલો", "હલો", "નમસ્તે", "નમસ્કાર", "મારું નામ",
         "ಹಲೋ", "ನಮಸ್ಕಾರ", "ನಮಸ್ತೆ", "ನನ್ನ ಹೆಸರು", "ഹലോ", "നമസ്കാരം", "എന്റെ പേര്", "हॅलो", "माझे नाव", "माझं नाव",
         "ହେଲୋ", "ହାଲୋ", "ହ୍ୟାଲୋ", "ନମସ୍କାର", "ମୋ ନାମ", "ମୋର ନାମ", "ஹலோ", "வணக்கம்", "என் பெயர்", "என் பேரு",
+        "namaste", "namaskar", "sat sri akal", "mera naam", "mera naa", "bol raha", "bol rahi",
         "హలో", "నమస్కారం", "నమస్తే", "నా పేరు",
     ).map(::normalize)
 
@@ -52,12 +56,13 @@ object SpokenText {
     ).map(::normalize)
 
     /** "For" in Indian languages. It comes after the option and right before its key, and some languages join it on. */
-    private const val FOR = "(?:लिए|लिये|साठी|ਲਈ|ਲੀਏ|জন্য|জন্যে|માટે|ಗಾಗಿ|ಕ್ಕಾಗಿ|ಗೆ|ಕ್ಕೆ|വേണ്ടി|ായി|ପାଇଁ|க்கு|ற்கு|కోసం|కొరకు|కి|కు)"
+    private const val FOR = "(?:लिए|लिये|साठी|ਲਈ|ਲੀਏ|জন্য|জন্যে|માટે|ಗಾಗಿ|ಕ್ಕಾಗಿ|ಗೆ|ಕ್ಕೆ|വേണ്ടി|ായി|ପାଇଁ|க்கு|ற்கு|కోసం|కొరకు|కి|కు|\\b(?:liye|lye|layi|lai))"
     private const val PRESS = "(?:दबाएँ|दबाएं|दबाए|दबाइए|दबाइये|दबायें|दबाओ|नप्पो|नपो|ਦਬਾਓ|ਦਬਾਉ|ਦੱਬੋ|ਦਬਾਏਂ|ਨੱਪੋ|ਨਪੋ|" +
         "दाबा|টিপুন|চাপুন|દબાવો|ಒತ್ತಿರಿ|ಒತ್ತಿ|അമർത്തുക|അമർത്തൂ|ଦବାନ୍ତୁ|ଦାବନ୍ତୁ|ଚାପନ୍ତୁ|ଟିପନ୍ତୁ|" +
-        "அழுத்தவும்|அழுத்துங்கள்|அழுத்துக|నొక్కండి)"
-    private val stopBeforeKey = Regex("($FOR)\\s*[।.,…]+\\s*(?=(?:[^\\s।.,]+\\s+){1,2}$PRESS)")
-    private val afterPress = Regex("($PRESS)\\s*[।.,]*\\s*")
+        "அழுத்தவும்|அழுத்துங்கள்|அழுத்துக|నొక్కండి|\\b(?:nappo|napo|dabao|dabaye|dabaen|dabayen|dabaiye)\\b)"
+    private val offersKey = Regex("$PRESS|\\b(?:press|dial)\\b", RegexOption.IGNORE_CASE)
+    private val stopBeforeKey = Regex("($FOR)\\s*[।.,…]+\\s*(?=(?:[^\\s।.,]+\\s+){1,2}$PRESS)", RegexOption.IGNORE_CASE)
+    private val afterPress = Regex("($PRESS)\\s*[।.,]*\\s*", RegexOption.IGNORE_CASE)
 
     /**
      * The menu with one option on each row. Transcripts often put a full stop between a Hindi or Punjabi option and
@@ -81,6 +86,9 @@ object SpokenText {
 
     fun offeredKeys(text: String): Set<DtmfKey> = words(text).mapNotNull(spokenKeys::get).toSet()
 
+    /** True once the text tells the caller to press something. Before that, its numbers may be a balance or a date. */
+    fun saysPress(text: String): Boolean = offersKey.containsMatchIn(text.replace(joiners, ""))
+
     fun soundsLikeAPerson(text: String): Boolean = "?" in text || containsAny(text, personOpenings)
 
     fun mentionsPrivateDetails(text: String): Boolean = containsAny(text, privateDetails)
@@ -97,6 +105,6 @@ object SpokenText {
     private fun normalize(text: String): String {
         val digits = text.map { if (it.isDigit()) Character.digit(it, 10).digitToChar() else it }.joinToString("")
         return Normalizer.normalize(digits, Normalizer.Form.NFKC).lowercase()
-            .replace(joiners, "").replace(digitWithEnding, " ").replace(wordBreak, " ").trim()
+            .replace(joiners, "").replace(insideNumber, "").replace(digitWithEnding, " ").replace(wordBreak, " ").trim()
     }
 }

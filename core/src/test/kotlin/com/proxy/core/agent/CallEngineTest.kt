@@ -251,6 +251,63 @@ class CallEngineTest {
     }
 
     @Test
+    fun `waits for the menu while a balance is read out`() {
+        val noneFit = Verdict(kinds(LineKind.MENU), mapOf(KeyOption.NoneFit to 0.9))
+        call.hear("Tuhada maujuda data balance 1.", noneFit)
+        call.hear("4.", noneFit)
+        call.pass(5_000)
+        assertNull(call.session.needsUser)
+        call.hear("For network problems, press 3.", menu(DtmfKey.THREE, 0.9))
+        call.pass(3_000)
+        assertEquals(listOf(DtmfKey.THREE), call.pressed)
+    }
+
+    @Test
+    fun `still asks the user when a menu never says press`() {
+        call.hear("Loans 1, deposits 2.", menu(DtmfKey.TWO, 0.4))
+        call.pass(9_000)
+        assertEquals(Reason.NotSure, call.session.needsUser)
+    }
+
+    @Test
+    fun `carries on by itself when a clear option comes after it asked the user`() {
+        call.hear("For offers, press 1.", menu(DtmfKey.ONE, 0.5))
+        call.pass(6_000)
+        assertEquals(CallState.NEEDS_USER, call.state)
+        call.hear("For recharge, press 2.", menu(DtmfKey.TWO, 0.5))
+        call.pass(6_000)
+        assertEquals("asks only once", 1, call.actions.count { it is CallAction.AskUser })
+        assertEquals("one guess, one question", 2, call.session.log.count { it.note is Note.BestGuess || it.note is Note.NeedsUser })
+        call.hear("To block your card, press 3.", menu(DtmfKey.THREE, 0.9))
+        call.pass(3_000)
+        assertEquals(listOf(DtmfKey.THREE), call.pressed)
+        assertEquals(CallState.MENU, call.state)
+        assertNull(call.session.needsUser)
+    }
+
+    @Test
+    fun `carries on by itself after trouble with the connection`() {
+        call.send { CallEvent.Trouble("No internet", it) }
+        assertEquals(CallState.NEEDS_USER, call.state)
+        call.hear("To block your card, press 3.", menu(DtmfKey.THREE, 0.9))
+        call.pass(3_000)
+        assertEquals(listOf(DtmfKey.THREE), call.pressed)
+    }
+
+    @Test
+    fun `leaves a charge to the user even when it had already asked`() {
+        call.hear("For offers, press 1.", menu(DtmfKey.ONE, 0.5))
+        call.pass(3_000)
+        val nine = KeyOption.Press(DtmfKey.NINE)
+        val paid = Verdict(kinds(LineKind.MENU), mapOf(nine to 0.9), personKeys = mapOf(nine to 0.9), personCostsMoney = 0.9)
+        call.hear("To talk to us press 9, at 2 rupees a minute.", paid)
+        call.pass(6_000)
+        assertEquals(emptyList<DtmfKey>(), call.pressed)
+        assertEquals(Reason.CostsMoney, call.session.needsUser)
+        assertEquals(2, call.actions.count { it is CallAction.AskUser })
+    }
+
+    @Test
     fun `still notices a person while waiting for the user`() {
         call.send { CallEvent.Trouble("No internet", it) }
         call.hear("Hello, how can I help you?", Verdict(kinds(LineKind.HUMAN, 0.9)))

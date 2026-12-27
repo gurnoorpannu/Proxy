@@ -702,3 +702,46 @@ To pay a bill with a late fee, press 1. For refunds, press 2. To talk to our ser
 ਤੁਹਾਡਾ ਬੈਲੈਂਸ 42 ਰੁਪਏ ਹੈ। ਨਵੇਂ ਪਲਾਨ ਲਈ 1 ਨੱਪੋ। ਸਾਡੇ ਐਡਵਾਈਜ਼ਰ ਨਾਲ ਗੱਲ ਕਰਨ ਲਈ 9 ਨੱਪੋ।
 
 = 9
+
+# Written after a real Jio call where Proxy took the digits of a data balance for a menu.
+
+@ Balance: read out before the menu, English letters | Punjabi | My internet is not working.
+Welcome to Jio.
+Tuhada maujuda data balance 1.
+Ashariya 3.
+7.
+
+1.5 GB.
+Naye offers te recharge layi. 1 nappo. Network te internet dian samasyavan layi. 3 nappo.
+
+= 3
+
+@ Balance: read out before the menu, Hindi | Hindi | मेरा इंटरनेट नहीं चल रहा
+आपका बैलेंस 2 रुपये 5 पैसे है।
+
+रिचार्ज के लिए 1 दबाएं। इंटरनेट की समस्या के लिए 4 दबाएं।
+
+= 4
+
+@ Balance: a date and a number, English | English | I want to track my parcel
+Your last order, number 7, was placed on 4 December.
+
+To place an order, press 1. To track a parcel, press 2.
+
+= 2
+
+@ Proxy asked, then the menu went on | English | My internet is slow
+For offers, press 1. For recharge, press 2.
+
+= ask
+For network and internet problems, press 3.
+
+= 3
+
+@ Proxy asked, then the menu went on, Hindi | Hindi | मेरा सिम खो गया है
+रिचार्ज के लिए 1 दबाएं।
+
+= ask
+खोए हुए सिम को बंद करने के लिए 5 दबाएं।
+
+= 5

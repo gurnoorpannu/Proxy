@@ -17,6 +17,8 @@ data class EngineConfig(
     val privateThresholdWithCue: Double = 0.2,
     /** How long the other side must be quiet before a menu counts as finished. */
     val menuPauseMillis: Long = 2_500,
+    /** The same, before anything was said about pressing a key. Helplines first read out a balance or a date, slowly. */
+    val pauseBeforeMenuMillis: Long = 8_000,
     /** Silence after which a menu must have turned into waiting. */
     val silenceMeansHoldMillis: Long = 20_000,
     val maxMenuVisits: Int = 3,
@@ -67,7 +69,7 @@ class CallEngine(private val config: EngineConfig = EngineConfig()) {
                 if (event.questionId == session.question?.id) judged(session, event.verdict, at) else Step(session)
             is CallEvent.Trouble -> askUser(session, Reason.Trouble(event.message), at)
             is CallEvent.UserPressed ->
-                Step(afterKey(session, event.key, at).copy(needsUser = null).log(at, Note.UserPressed(event.key)))
+                Step(afterKey(session, event.key, at).log(at, Note.UserPressed(event.key)))
             is CallEvent.UserTookOver -> Step(
                 session.copy(state = CallState.HUMAN, needsUser = null).log(at, Note.UserTookOver),
                 listOf(CallAction.StopListening),
@@ -110,7 +112,8 @@ class CallEngine(private val config: EngineConfig = EngineConfig()) {
                 listOf(CallAction.StopListening, CallAction.AlertHuman),
             )
             asksForPrivateDetails(line, verdict) -> leaveUserAlone(session, at)
-            isWaitingForUser -> Step(session)
+            isWaitingForUser ->
+                if (verdict.kind == LineKind.MENU) answerMenu(session.copy(verdict = verdict), at) else Step(session)
             verdict.kind == LineKind.HOLD -> Step(session.copy(state = CallState.HOLD, lines = emptyList(), holdMessage = line.text))
             verdict.kind == LineKind.MENU -> answerMenu(session.copy(state = CallState.MENU, verdict = verdict), at)
             else -> Step(session)
@@ -144,8 +147,9 @@ class CallEngine(private val config: EngineConfig = EngineConfig()) {
     /** Waits for the whole menu: either a pause, or the menu starting over. */
     private fun answerMenu(session: CallSession, at: Long): Step {
         val verdict = session.verdict ?: return Step(session)
-        val hasPaused = at - session.lastSpeechAtMillis >= config.menuPauseMillis
-        if (session.state != CallState.MENU || !(hasPaused || session.hasMenuStartedOver)) return Step(session)
+        val pause = if (SpokenText.saysPress(session.menuText)) config.menuPauseMillis else config.pauseBeforeMenuMillis
+        val hasPaused = at - session.lastSpeechAtMillis >= pause
+        if (!session.canPress || !(hasPaused || session.hasMenuStartedOver)) return Step(session)
 
         val visit = session.visitTo(session.menuText)
         if (visit != null && visit.count + 1 >= config.maxMenuVisits) {
@@ -158,9 +162,11 @@ class CallEngine(private val config: EngineConfig = EngineConfig()) {
         }
         val isClear = chance >= config.keyThreshold && option != KeyOption.NoneFit
         if (!isClear) return askForPerson(session, verdict, at)
-            ?: askUser(session.log(at, Note.BestGuess(option, chance)), Reason.NotSure, at)
+            ?: askUser(session, Reason.NotSure, at, Note.BestGuess(option, chance))
         return if (option is KeyOption.Press) press(session, verdict, option, chance, at)
-        else Step(session.remember(emptySet()).copy(lines = emptyList(), verdict = null))
+        else Step(
+            session.remember(emptySet()).copy(state = CallState.MENU, needsUser = null, lines = emptyList(), verdict = null),
+        )
     }
 
     /** A person can help with any request, so that option is the way forward when no other clearly fits. */
@@ -173,7 +179,7 @@ class CallEngine(private val config: EngineConfig = EngineConfig()) {
     /** Some helplines charge for talking to a person. Only the user may agree to that. */
     private fun press(session: CallSession, verdict: Verdict, option: KeyOption.Press, chance: Double, at: Long): Step {
         val costsMoney = option == verdict.bestPersonKey?.key && verdict.personCostsMoney >= config.costThreshold
-        if (costsMoney) return askUser(session.log(at, Note.BestGuess(option, chance)), Reason.CostsMoney, at)
+        if (costsMoney) return askUser(session, Reason.CostsMoney, at, Note.BestGuess(option, chance))
         return Step(
             afterKey(session, option.key, at).log(at, Note.Pressed(option.key, chance)),
             listOf(CallAction.Press(option.key)),
@@ -183,6 +189,7 @@ class CallEngine(private val config: EngineConfig = EngineConfig()) {
     private fun afterKey(session: CallSession, key: DtmfKey, at: Long): CallSession =
         session.remember(setOf(key)).copy(
             state = CallState.MENU,
+            needsUser = null,
             lines = emptyList(),
             verdict = null,
             question = session.question?.copy(id = session.question.id + 1), // Drops answers about the old menu.
@@ -198,13 +205,20 @@ class CallEngine(private val config: EngineConfig = EngineConfig()) {
         )
     }
 
-    private fun askUser(session: CallSession, reason: Reason, at: Long): Step {
-        if (session.state == CallState.NEEDS_USER) return Step(session)
+    private fun askUser(session: CallSession, reason: Reason, at: Long, guess: Note.BestGuess? = null): Step {
+        val hasAsked = session.state == CallState.NEEDS_USER && (session.needsUser == reason || reason is Reason.Trouble)
+        if (hasAsked) return Step(session.copy(verdict = null))
+        val explained = if (guess == null) session else session.log(at, guess)
         return Step(
-            session.copy(state = CallState.NEEDS_USER, needsUser = reason, verdict = null).log(at, Note.NeedsUser(reason)),
+            explained.copy(state = CallState.NEEDS_USER, needsUser = reason, verdict = null).log(at, Note.NeedsUser(reason)),
             listOf(CallAction.AskUser(reason)),
         )
     }
+
+    /** Also true after it asked the user because nothing was clear. The menu may go on, and the next option may fit. */
+    private val CallSession.canPress: Boolean
+        get() = state == CallState.MENU ||
+            state == CallState.NEEDS_USER && (needsUser == Reason.NotSure || needsUser is Reason.Trouble)
 
     private val CallSession.menuText: String get() = lines.joinToString(" ") { it.text }
 
