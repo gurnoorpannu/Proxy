@@ -23,7 +23,7 @@ stateDiagram-v2
     HOLD --> HUMAN: person speaks
     MENU --> NEEDS_USER: not sure, or private details
     HOLD --> NEEDS_USER: private details
-    NEEDS_USER --> MENU: you press a key
+    NEEDS_USER --> MENU: you press a key, or tap Done after private details
     NEEDS_USER --> HUMAN: person speaks
     HUMAN --> MENU: you hand the call back
 ```
@@ -41,13 +41,16 @@ You can take over from `MENU`, `HOLD` or `NEEDS_USER`, which moves the call to `
 | Is it a person? | Prism must give 80%, or 50% when the line has a greeting or a question. |
 | Stray words | A line under 3 words needs a greeting or a question to count as a person. |
 | Repeated lines | A line of 4 or more words that was heard before is a recording. |
-| Private details | Ask the user at 60%, or at 30% when the line names an OTP, PIN, CVV, password or card number. |
+| Private details | When a line names an OTP, PIN, CVV, password or card number, ask Prism a second question: does the call want it now, is it a warning, or is it a menu option? At 20% for "now", stop listening and call the user. Other lines need 60%. |
 | Going in circles | Never press the same key twice in the same menu. Ask the user the third time the menu plays. |
 
-Three of these came from failures:
+In `NEEDS_USER`, Proxy keeps listening unless the reason is private details.
+
+Four of these came from failures:
 
 - On a real Jio call, noise after a key press became the word "हाँ।". Proxy took it for a person and stopped listening. That led to the rule for stray words.
 - Saaras puts a full stop between a Hindi or Punjabi option and its key, as in "For network. 3 press." Prism then matched each key to the wrong option. Proxy now joins the two before asking.
+- "Never share your OTP with anyone" counted as a request for an OTP. Changing the wording of the main question fixed that but made Proxy take an advert for a person, so the check is now a question of its own.
 - A Hindi advert on hold was taken for a person. Proxy now tells Prism what the last hold message was.
 
 ## Hearing the call

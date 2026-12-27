@@ -33,6 +33,7 @@ If the alert was wrong, tap **Not a person? Hand back to Proxy**.
 | What you see | What to do |
 | --- | --- |
 | Proxy needs you | Press the key yourself. Proxy carries on from there. |
+| The call is asking for private details | Type or say them yourself, then tap **Done, Proxy can listen**. |
 | Unmute the call so Proxy can hear it | Tap **Mute me** to turn it off. |
 | Proxy cannot hear the call | Unmute the call, then check that step 3 still says **Done**. |
 | Sarvam rejected the API key | Copy the key again from the dashboard and save it on **Setup**. |

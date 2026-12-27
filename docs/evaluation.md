@@ -24,6 +24,16 @@ The cause was missing context. Proxy forgot each hold message before it asked Pr
 
 The 8 new calls were written together with that fix, before running them.
 
+### Private details
+
+Later we made Proxy stop listening when a call asks for an OTP or a PIN, and added 4 more calls. Two of them play a warning such as "Never share your OTP".
+
+| Version | Calls with no mistake |
+| --- | --- |
+| Before the change | 34 of 36. Both warnings counted as requests. |
+| One reworded question | 35 of 36. The warnings were right, but an advert was taken for a person. |
+| A separate question for private details | 36 of 36 |
+
 Run it again:
 
 ```bash

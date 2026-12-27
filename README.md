@@ -34,7 +34,7 @@ Tap **Start practice call** on the **Call** tab. Proxy runs a made-up helpline w
 | Product | Job in Proxy |
 | --- | --- |
 | Saaras v4 | Writes down the call while it plays, over a live WebSocket. It also writes down your spoken request. |
-| Prism | Labels each line as a menu, a hold message, a person, a request for private details or a goodbye. It gives every key in the menu a probability. |
+| Prism | Labels each line as a menu, a hold message, a person, a request for private details or a goodbye. It tells a request for an OTP from a warning never to share one. It gives every key in the menu a probability. |
 | Sarvam 105B | Shortens your spoken request to one clear sentence and writes the first sentence you can say. |
 | Bulbul v4 | Speaks the sentence that asks the person to wait. It also made the practice call voices. |
 
@@ -59,7 +59,7 @@ On a real call to Jio's 199 helpline from a Samsung Galaxy S24, Proxy pressed 3 
 
 ## Safety
 
-- Proxy never enters or speaks an OTP, PIN, CVV, password or card number. When the call asks for one, it asks you to step in. Tap **Take over** before you say one aloud, because Proxy listens until then.
+- Proxy never enters or speaks an OTP, PIN, CVV, password or card number. When the call asks for one, Proxy stops listening and calls you. It listens again only after you tap **Done, Proxy can listen**.
 - Proxy places a call only when you tap the button. Emergency numbers go to your phone's own dialer.
 - Call audio goes to Sarvam to be written down. Proxy never saves it. [Privacy](docs/privacy.md) lists what is sent and what stays on the phone.
 

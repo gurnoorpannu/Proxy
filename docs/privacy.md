@@ -6,13 +6,17 @@ Proxy has no server of its own. It talks only to Sarvam, with your API key.
 
 | Data | When | Product |
 | --- | --- | --- |
-| Call audio | From when the call connects until a person answers, you take over or the call ends | Saaras |
+| Call audio | From when the call connects until a person answers, the call asks for private details, you take over or the call ends | Saaras |
 | Your spoken request | When you tap **Say it instead** | Saaras |
 | The menu text, your request and the call language | While Proxy listens to a call | Prism |
 | Your request as text | After you speak, or when a call starts with a typed request | Sarvam 105B |
 | A fixed "please wait" sentence with nothing personal in it | Once for each language | Bulbul |
 
-When Proxy asks you to press a key, it keeps listening so that it can carry on afterwards. **Tap Take over before you say an OTP or any other private detail aloud.** That stops the audio.
+When the call asks for an OTP, PIN, CVV, password or card number, Proxy stops sending audio and calls you. It sends audio again only after you tap **Done, Proxy can listen**. The keys you press in between are not written into the call log.
+
+Proxy reacts after the request is spoken, which takes a second or two. Wait for the message **Proxy has stopped listening** before you say anything private.
+
+For other questions, such as which key to press, Proxy keeps listening so that it can carry on after you press one.
 
 Call audio includes anything the microphone picks up in the room. Sarvam's own terms cover what it does with this data.
 
