@@ -64,7 +64,20 @@ We wrote 7 calls for this before the fix. The old version passed 6 and failed a 
 | First version of the rule | 11 of 12, one wrong key | 3, 1, 9. "Recharge problem" pressed 0, which is wrong. |
 | Prism told to go by the words next to each key, and 80% needed | 12 of 12 | 3, 1, 9. "Recharge problem" asks the user. |
 
-All 64 calls then had no mistake: 49 of 49 keys, 18 of 18 times it should ask, 27 of 27 people, no false alarms.
+We then tested that rule on menus it had not seen, and wrote other menus to fool it.
+
+| Calls | Before the rule | First version of the rule | Now |
+| --- | --- | --- | --- |
+| Text of the real call, four wordings of the request | 0 of 4 got past the third menu | 4 of 4 | One wording run again: 3, 1, 9 |
+| 20 unseen menus in 11 languages | 16 | 20 | 20 |
+| 14 menus written to fool it | 9 | 7 | 14 |
+| 8 unseen menus about charges, written last | not run | not run | 8 |
+
+The first version had a real fault. In 5 of the 14 it pressed a key for a person who costs money, and in 2 it chose a person for jobs. The version before the rule had pressed a paid line once too. Prism now gets a separate question about charges. If the person costs money, Proxy asks the user, also when that option fits the request.
+
+We also ran two of the unseen menus as speech, in Bengali and Gujarati with added noise, through live Saaras and Prism. The version before the rule asked the user on both. The first version of the rule pressed the right key and noticed the person on both.
+
+All 106 calls then had no mistake: 68 of 68 keys, 42 of 42 times it should ask, 27 of 27 people, no false alarms.
 
 Run it again:
 
@@ -80,7 +93,7 @@ Run it again:
 
 - The scripted lines are clean text. A real call adds noise, cut words and transcription mistakes.
 - We wrote the calls ourselves, so they reflect the problems we thought of.
-- 64 calls are few. No mistakes in 64 calls does not mean no mistakes on real ones.
+- 106 calls are few. No mistakes in 106 calls does not mean no mistakes on real ones.
 
 ## Real calls
 
