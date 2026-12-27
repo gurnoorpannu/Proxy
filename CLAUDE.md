@@ -4,7 +4,7 @@ Android app that calls a helpline from the user's own phone, presses through the
 
 ## Status
 
-Milestone 0 passed on a real phone. Milestone 1 pressed the right key by itself on a real call. The second menu failed and is fixed, waiting for a retest. Milestone 2 is built and checked on the emulator only. Milestone 3 lacks a real-call video and a published APK. Next real call: `docs/phone-test.md`.
+Milestone 0 passed on a real phone. Milestone 1 pressed the right key by itself on a real call. The second menu failed and is fixed, waiting for a retest. Milestone 2 is built and checked on the emulator. On the phone only the practice call has been run. Milestone 3 lacks a real-call video and a published APK. Next real call: `docs/phone-test.md`.
 
 Added 27 December 2026, emulator and real Sarvam, not a phone:
 
@@ -31,6 +31,7 @@ Milestone 1 evidence so far, 26 December 2026:
 
 Real phone results, Samsung Galaxy S24 (SM-S921E), Android 17, 26 December 2026:
 
+- Confirmed by the user, 27 December 2026, version 0.2.0: the practice call went well on the phone. It places no phone call, so the second Jio menu, the locked-screen alert and the "please wait" line still need a real call.
 - Confirmed by the user: speech recorded during a call on loudspeaker is clear.
 - Measured: muting the call turned the recording into exact zeros. Proxy must listen unmuted.
 - Confirmed by the user: pressing 1 on Jio's 199 menu switched it to Punjabi.
