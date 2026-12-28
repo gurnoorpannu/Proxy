@@ -4,7 +4,7 @@ Android app that calls a helpline from the user's own phone, presses through the
 
 ## Status
 
-Milestone 0 passed on a real phone. Milestone 1 pressed the right key by itself on a real call. On 27 December version 0.3.1 got through a whole real Jio call with 3, 1 and 9 and noticed the agent. Milestone 2 is built and checked on the emulator. On the phone the practice call and the human alert have run. The locked-screen alert, whether the other side hears the "please wait" line, and a spoken request are untested there. Milestone 3 lacks a real-call video. The APK is published as GitHub release v0.3.1. Next real call: `docs/phone-test.md`.
+Milestone 0 passed on a real phone. Milestone 1 pressed the right key by itself on a real call. On 27 December version 0.3.1 got through a whole real Jio call with 3, 1 and 9 and noticed the agent. Milestone 2 is built and checked on the emulator. On the phone the practice call and the human alert have run. The locked-screen alert, whether the other side hears the "please wait" line, and a spoken request are untested there. Milestone 3 lacks a real-call video. The APK is published as GitHub release v0.3.1. Version 0.4.0 has a new look, checked on the emulator only and not yet released. Next real call: `docs/phone-test.md`.
 
 Added 27 December 2026, emulator and real Sarvam, not a phone:
 
@@ -81,6 +81,8 @@ export JAVA_HOME=/opt/homebrew/opt/openjdk@17
 
 ## Facts worth keeping
 
+- Look, from version 0.4.0: pine (`primaryContainer`) is Proxy at work, marigold (`tertiaryContainer`) only ever means that it is the user's turn. `QueueDots` shows what Proxy is doing. Shared parts are in `ui/Parts.kt`. No letter spacing, because it opens gaps in Hindi, Punjabi and Bengali.
+- End call stays outside the scrolling part of the call screen, so that large text cannot push it away.
 - Jio reads out the data balance before the menu, slowly and with pauses. Saaras may write Punjabi in English letters, so word lists need both scripts.
 - Scripted calls hide timing. After a change to pauses, also run `:eval:simulateCall` with sound.
 - Prism needs the last hold message to tell an advert from a person. `Question.holdMessage` carries it.
