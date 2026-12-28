@@ -1,13 +1,8 @@
 package com.proxy.app.ui
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -59,29 +54,34 @@ fun ApiKeyStep() {
         }
     }
 
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.setup_key), style = MaterialTheme.typography.titleMedium)
-            Text(stringResource(R.string.setup_key_detail))
-            if (!isEditing) {
-                Text(stringResource(R.string.setup_done), color = MaterialTheme.colorScheme.primary)
-                TextButton(onClick = { isEditing = true }) { Text(stringResource(R.string.setup_key_change)) }
-                return@Column
-            }
-            OutlinedTextField(
-                value = typed,
-                onValueChange = { typed = it },
-                label = { Text(stringResource(R.string.setup_key_label)) },
-                singleLine = true,
-                visualTransformation = PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = { if (canSave) checkAndSave() }),
-                modifier = Modifier.fillMaxWidth(),
-            )
-            problem?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-            Button(onClick = ::checkAndSave, enabled = canSave) {
-                Text(stringResource(if (isChecking) R.string.setup_key_checking else R.string.setup_key_save))
-            }
-        }
+    Step(
+        number = 4,
+        title = stringResource(R.string.setup_key),
+        detail = stringResource(R.string.setup_key_detail),
+        done = !isEditing,
+        afterwards = {
+            TextButton(onClick = { isEditing = true }) { Text(stringResource(R.string.setup_key_change), style = MaterialTheme.typography.labelLarge) }
+        },
+    ) {
+        OutlinedTextField(
+            value = typed,
+            onValueChange = { typed = it },
+            label = { Text(stringResource(R.string.setup_key_label)) },
+            singleLine = true,
+            shape = MaterialTheme.shapes.medium,
+            visualTransformation = PasswordVisualTransformation(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { if (canSave) checkAndSave() }),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        problem?.let { Problem(it) }
+        MainButton(
+            text = stringResource(if (isChecking) R.string.setup_key_checking else R.string.setup_key_save),
+            onClick = ::checkAndSave,
+            modifier = Modifier.fillMaxWidth(),
+            enabled = canSave,
+            minHeight = 54.dp,
+            style = MaterialTheme.typography.titleMedium,
+        )
     }
 }
