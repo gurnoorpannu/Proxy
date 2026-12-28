@@ -4,11 +4,11 @@ Proxy is an Android app that calls a helpline for you, presses through the menu,
 
 We built it for the "Stop Procrastinating" track of the Sarvam AI Year-End Hackathon. People put off calls to customer care because of the menu and the hold music, so Proxy takes over that part.
 
-**[Watch the demo](docs/proxy-demo.mp4)**, 82 seconds. It shows the practice call on an emulator, with a made-up helpline. **[Download the APK](https://github.com/gurnoorpannu/Proxy/releases/latest)** for Android 10 or later. You need your own Sarvam key.
+**[Watch the demo](docs/proxy-demo.mp4)**, 86 seconds. It shows the practice call on an emulator, with a made-up helpline. **[Download the APK](https://github.com/gurnoorpannu/Proxy/releases/latest)** for Android 10 or later. You need your own Sarvam key.
 
 | Say what you need | Proxy works through the menu | A person answers |
 | --- | --- | --- |
-| <img src="docs/images/request.png" width="240" alt="A spoken Hindi request written down as text"> | <img src="docs/images/menu.png" width="240" alt="The practice call in Punjabi. Proxy has pressed 3 and is 92% sure"> | <img src="docs/images/person.png" width="240" alt="A full-screen alert with a large button that says I am here"> |
+| <img src="docs/images/request.png" width="240" alt="The request My internet is slow, the number 199 and the button Call with Proxy"> | <img src="docs/images/menu.png" width="240" alt="The practice call in Punjabi. Proxy has pressed 3 and is 93% sure"> | <img src="docs/images/person.png" width="240" alt="A bright full-screen alert with a large button that says I am here"> |
 
 These screenshots come from an Android emulator. The middle one shows the practice call, with the app in Punjabi.
 
@@ -29,7 +29,7 @@ After the call, Proxy shows how long it listened for you and which keys it press
 
 Hindi, Punjabi, Bengali, Gujarati, Kannada, Malayalam, Marathi, Odia, Tamil, Telugu and English. In each one you can use the whole app, say your request, get through a menu and have the person asked to wait.
 
-<img src="docs/images/languages.png" width="720" alt="The call screen in Bengali, Tamil, Telugu and Marathi, with large text">
+<img src="docs/images/languages.png" width="720" alt="The call screen in Bengali, Tamil, Telugu and Marathi">
 
 Sarvam 105B drafted the text for the eight newest languages. We checked it by translating it back to English, but native speakers have not read it yet.
 
